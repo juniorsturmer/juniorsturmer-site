@@ -5,7 +5,7 @@ data: 2026-11-18
 categoria: Branding
 capa: /blog/imagens/capa-marca-nao-e-logo.jpg
 capa_alt: Círculo verde-limão com a palavra logo, dentro de um anel maior, sobre fundo escuro com luz dourada
-destaque: true
+destaque: false
 rascunho: false
 linkedin: ""
 ---

@@ -5,7 +5,7 @@ data: 2026-12-01
 categoria: Branding
 capa: /blog/imagens/o-que-warren-buffett-ensinou-sobre-marca.jpg
 capa_alt: "Mãos de uma pessoa idosa seguram uma carta escrita à mão sobre uma mesa de madeira gasta, ao lado de uma caneta e de uma pilha de cartas antigas presa por um elástico verde, na luz de fim de tarde."
-destaque: false
+destaque: true
 rascunho: false
 linkedin: ""
 ---

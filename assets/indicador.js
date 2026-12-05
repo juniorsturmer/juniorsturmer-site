@@ -66,35 +66,53 @@
   var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var narrow = window.matchMedia && window.matchMedia('(max-width: 600px)');
 
-  /* ---------- Contorno vivo: a luz corre pela borda em velocidade constante ---------- */
+  /* ---------- Contorno vivo: a luz corre pela borda em velocidade constante ----------
+     Calcula o perímetro real do campo e move a luz quadro a quadro, em px.
+     Não depende de pathLength nem de animação SVG nativa, que o Safari trata diferente. */
   var rects = Array.prototype.slice.call(root.querySelectorAll('.mt-lt rect'));
-  var anims = [], rate = 1, goal = 1;
+  var VOLTA = 5200, CABECA = 30;            /* ms por volta; ponta da luz em % do contorno */
+  var per = 0, pos = 0, rate = calm ? .45 : 1, goal = rate, visivel = true, ultimo = 0;
   function layoutLuz() {
-    var w = form.offsetWidth, h = form.offsetHeight, r = Math.min(28, h / 2);
+    var w = form.offsetWidth, h = form.offsetHeight;
     if (!w || !h) return;
+    var rw = w - 1.5, rh = h - 1.5, r = Math.min(28, h / 2) - .75;
+    per = 2 * (rw - 2 * r) + 2 * (rh - 2 * r) + 2 * Math.PI * r;
     root.querySelectorAll('.mt-lt').forEach(function (s) { s.setAttribute('viewBox', '0 0 ' + w + ' ' + h); });
     rects.forEach(function (el) {
+      var L = parseFloat(el.getAttribute('data-l')) / 100 * per;
       el.setAttribute('x', .75); el.setAttribute('y', .75);
-      el.setAttribute('width', w - 1.5); el.setAttribute('height', h - 1.5);
-      el.setAttribute('rx', r - .75); el.setAttribute('pathLength', 100);
+      el.setAttribute('width', rw); el.setAttribute('height', rh);
+      el.setAttribute('rx', r); el.setAttribute('ry', r);
+      el.setAttribute('stroke-dasharray', L.toFixed(2) + ' ' + (per - L).toFixed(2));
+      el._L = L;
     });
+    desenhar();
   }
-  function iniciarLuz() {
-    rects.forEach(function (el) {
-      var L = parseFloat(el.getAttribute('data-l')), o = L - 30;
-      el.setAttribute('stroke-dasharray', L + ' ' + (100 - L));
-      el.style.strokeDashoffset = o;
-      if (!calm && el.animate) anims.push(el.animate([{ strokeDashoffset: o }, { strokeDashoffset: o - 100 }], { duration: 5200, iterations: Infinity, easing: 'linear' }));
-    });
-    if (anims.length) requestAnimationFrame(ritmo);
+  function desenhar() {
+    if (!per) return;
+    var cab = (pos + CABECA / 100) * per;
+    rects.forEach(function (el) { el.setAttribute('stroke-dashoffset', (el._L - cab).toFixed(2)); });
   }
-  function ritmo() {
-    if (Math.abs(goal - rate) > .005) { rate += (goal - rate) * .06; anims.forEach(function (a) { a.playbackRate = rate; }); }
-    requestAnimationFrame(ritmo);
+  function quadro(t) {
+    if (ultimo) {
+      var dt = Math.min(t - ultimo, 64);
+      rate += (goal - rate) * Math.min(1, dt / 260);
+      pos = (pos + dt / VOLTA * rate) % 1;
+      desenhar();
+    }
+    ultimo = t;
+    if (visivel) requestAnimationFrame(quadro); else ultimo = 0;
   }
-  function velocidade(v) { goal = v; }
+  function velocidade(v) { goal = calm ? Math.min(v, 1) * .45 : v; }
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(function (en) {
+      var era = visivel; visivel = en[0].isIntersecting;
+      if (visivel && !era) requestAnimationFrame(quadro);
+    }).observe(root);
+  }
   if (window.ResizeObserver) { var roLuz = new ResizeObserver(layoutLuz); roLuz.observe(form); }
-  layoutLuz(); iniciarLuz();
+  window.addEventListener('load', layoutLuz);
+  layoutLuz(); requestAnimationFrame(quadro);
 
   /* ---------- Texto de exemplo que alterna ---------- */
   var exI = 0;

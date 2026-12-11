@@ -8,6 +8,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import yaml from 'js-yaml';
 import { marked } from 'marked';
+import { montaCorpo, fontesCitadas, resolveFormato, FMT_TXT } from './formatos.mjs';
 
 let sharp = null;
 try { sharp = (await import('sharp')).default; } catch (e) { console.warn('[blog] sharp indisponível, imagens seguem sem otimização'); }
@@ -154,6 +155,8 @@ function lerArquivo(arquivo) {
     id: slug, tituloPt: titulo, catPt, data,
     capa: fm.capa ? String(fm.capa).trim() : '',
     destaque: truthy(fm.destaque, false),
+    // formato de diagramação: segue a categoria, a menos que o campo "formato" diga outro
+    formato: resolveFormato(fm.formato, catPt),
   };
   const pt = {
     ...comum, lang: 'pt', slug, titulo,
@@ -269,15 +272,9 @@ function localizaLinks(html, L) {
     return tudo;
   });
 }
-async function corpoHtml(md, L) {
-  let html = marked.parse(md);
-  html = html.replace(/<h1(\s|>)/g, '<h2$1').replace(/<\/h1>/g, '</h2>');
-  const ids = {};
-  html = html.replace(/<h2>([\s\S]*?)<\/h2>/g, (_, t) => {
-    let id = slugify(t.replace(/<[^>]+>/g, '')) || 'secao';
-    if (ids[id]) id += '-' + (++ids[id]); else ids[id] = 1;
-    return `<h2 id="${id}">${t}</h2>`;
-  });
+async function corpoHtml(md, L, fmt) {
+  const montado = montaCorpo(md, fmt, L.id);
+  let html = montado.html;
   html = localizaLinks(html, L);
   html = html.replace(/<a href="(https?:\/\/(?!(?:www\.)?juniorsturmer\.com\.br)[^"]+)"/g, '<a href="$1" target="_blank" rel="noopener"');
   // imagens do corpo: versões leves, carregamento preguiçoso
@@ -291,7 +288,7 @@ async function corpoHtml(md, L) {
     html = html.replace(tag, nova);
   }
   html = html.replace(/<p>\s*(<img [^>]+>)\s*<\/p>/g, '<figure>$1</figure>');
-  return html;
+  return { ...montado, html };
 }
 
 // ---------- 5. peças comuns de layout ----------
@@ -349,6 +346,7 @@ ${extra}<link rel="alternate" type="application/rss+xml" title="${esc(CFG.nome)}
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,700;1,400;1,500&family=Archivo:wdth,wght@62..125,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/v2.css">
 <link rel="stylesheet" href="/assets/blog.css">
+<link rel="stylesheet" href="/assets/blog-formatos.css">
 ${schema.map((s) => `<script type="application/ld+json">${JSON.stringify(s)}</script>`).join('\n')}
 </head>
 <body class="blog"${post ? ` data-post-id="${esc(post.id)}"` : ''}>
@@ -574,7 +572,10 @@ function gerarListas(L, lista, extra) {
 
 // ---------- 7. páginas de artigo ----------
 async function paginaArtigo(L, a, todos) {
-  const corpo = await corpoHtml(a.corpo, L);
+  const F = a.formato;
+  const T = FMT_TXT[L.id];
+  const montado = await corpoHtml(a.corpo, L, F);
+  const corpo = montado.html;
   const ogImg = await og(a);
   const img = imgDe(a);
   const relacionados = todos.filter((x) => x !== a && x.categoria === a.categoria)
@@ -604,42 +605,74 @@ async function paginaArtigo(L, a, todos) {
       <button type="button" class="bcopy" data-url="${urlAbs}" aria-label="${L.copiar}" data-label="${L.copiar}">${ICON.link}${ICON.ok}</button>
     </div>`;
 
+  // ---------- cabeçalho e corpo de acordo com o formato ----------
+  const dois = (n) => String(n).padStart(2, '0');
+  const rosto = (lazy) => `<span class="av"><picture><source srcset="/assets/img/junior-sturmer-rosto.webp" type="image/webp"><img src="/assets/img/junior-sturmer-rosto.jpg" width="96" height="96" alt="${lazy ? '' : 'Junior Sturmer'}"${lazy ? ' loading="lazy"' : ''}></picture></span>`;
+  const bc = `<nav class="ah-bc" aria-label="${L.voceEsta}"><a href="${L.base}">${esc(CFG.nome)}</a><span aria-hidden="true">/</span><a href="${catUrl(L, a.categoria)}">${esc(a.categoria)}</a></nav>`;
+  const h1 = `<h1 class="t"><span class="l1">${nbspLast(a.titulo)}</span></h1>`;
+  const sub = a.resumo ? `<p class="ah-sub rv" style="--d:.2s">${esc(a.resumo)}</p>` : '';
+  const quando = `<span class="bmeta"><time datetime="${iso(a.data)}">${L.dataLonga(a.data)}</time><i aria-hidden="true"></i>${L.leitura(a.leitura)}</span>`;
+  const by = `<div class="ah-by rv" style="--d:.3s">${rosto(false)}<span><b>Junior Sturmer</b>${quando}</span></div>`;
+  const fotoCapa = (sizes) => picture(img, a.capaAlt, 'ah-pic', sizes, true);
+  const capa = img ? `<div class="wrap ah-cover rv" style="--d:.35s" data-theme="light">${fotoCapa('(max-width: 1180px) 100vw, 1124px')}</div>` : '';
+  const indice = (rotulo) => (montado.toc.length ? `<nav class="toc" aria-label="${rotulo}"><span class="toc-k">${rotulo}</span><ol>${montado.toc.map((t) => `<li><a href="#${t.id}"><i>${dois(t.num)}</i><span>${t.titulo}</span></a></li>`).join('')}</ol></nav>` : '');
+
+  let cabecalho;
+  if (F === 'ensaio') {
+    cabecalho = `<header class="ah" data-theme="light"><div class="wrap ah-in">${bc}<div class="ah-g">${h1}<div class="ah-side">${sub}${by}</div></div></div></header>${capa}`;
+  } else if (F === 'manifesto') {
+    cabecalho = `<header class="ah dark" data-theme="dark"><div class="wrap ah-in">${bc}${h1}<div class="ah-row">${sub}${by}</div></div></header>${img ? `<div class="ah-cover-m">${capa}</div>` : ''}`;
+  } else if (F === 'guia') {
+    const numero = montado.passos || montado.toc.length;
+    const caixas = (numero ? `<div><b>${numero}</b><span>${montado.passos ? T.passos : T.secoes}</span></div>` : '') + `<div><b>${a.leitura}</b><span>${T.minLeitura}</span></div>`;
+    // sem passos e sem seções, a ficha lateral não tem o que mostrar
+    const ficha = numero || montado.toc.length > 1
+      ? `<aside class="ficha rv" style="--d:.25s"><div class="ficha-n">${caixas}</div>${montado.toc.length > 1 ? indice(T.nesteGuia) : ''}</aside>`
+      : '';
+    cabecalho = `<header class="ah" data-theme="light"><div class="wrap ah-g${ficha ? '' : ' so'}"><div class="ah-in">${bc}<span class="ah-k">${T.guia}</span>${h1}${sub}${by}</div>
+      ${ficha}
+    </div></header>${capa}`;
+  } else if (F === 'visual') {
+    cabecalho = `<header class="ah${img ? '' : ' sem-img'}" data-theme="dark">${img ? `<div class="ahv-img">${fotoCapa('100vw')}</div><div class="ahv-ov" aria-hidden="true"></div>` : ''}<div class="wrap ah-in">${bc}${h1}<div class="ah-row">${sub}${by}</div></div></header>`;
+  } else if (F === 'reportagem') {
+    cabecalho = `<header class="ah" data-theme="light"><div class="wrap ah-g"><div class="ah-in">${bc}${h1}${sub}${by}</div>${img ? `<div class="ah-fig rv" style="--d:.2s">${fotoCapa('(max-width: 860px) 100vw, 520px')}</div>` : ''}</div></header>`;
+  } else if (F === 'diario') {
+    cabecalho = `<header class="ah" data-theme="light"><div class="wrap ah-in">${bc}<div class="ah-autor rv">${rosto(false)}<span><span class="ah-k">${T.bastidores}</span><b>Junior Sturmer</b>${quando}</span></div>${h1}${sub}</div></header>${img ? `<div class="wrap ah-cover rv" style="--d:.35s" data-theme="light"><div class="moldura">${fotoCapa('(max-width: 980px) 100vw, 900px')}</div></div>` : ''}`;
+  } else {
+    cabecalho = `<header class="ah" data-theme="light"><div class="wrap ah-in">${bc}${h1}${sub}${by}</div></header>${capa}`;
+  }
+
+  const artigoHtml = `<article class="art fmt-${F}"${dataPost(a)} data-post-leitura="${a.leitura}" data-formato="${F}">
+  ${cabecalho}
+  <div class="wrap art-body" data-theme="light">
+    ${F === 'ensaio' && montado.toc.length >= 3 ? `<aside class="art-aside">${indice(T.nesteArtigo)}</aside>` : ''}
+    <div class="art-main">
+      <div class="prose">
+${corpo}
+      </div>
+      ${F === 'reportagem' ? fontesCitadas(corpo, L.id) : ''}
+      <div class="art-ft">
+        ${linkNewsletter(L)}
+        ${compartilhar}
+      </div>
+      ${a.linkedin ? `<div class="art-orig"><a class="borig" href="${esc(a.linkedin)}" target="_blank" rel="noopener">${ICON.li}${L.noLinkedin} ${ICON.diag}</a></div>` : ''}
+      <aside class="bauthor" aria-label="${L.sobreAutor}">
+        ${rosto(true)}
+        <div>
+          <span class="kicker">${L.quemEscreve}</span>
+          <p class="ba-n">Junior Sturmer</p>
+          <p>${L.bio}</p>
+          <div class="ba-acts"><a class="btn btn-ink btn-sm" href="${L.contato}">${L.conversarMarca}<span class="ar">${ICON.seta}</span></a><a class="lnk" href="${L.sobre}">${L.minhaHistoria} ${ICON.seta}</a></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</article>`;
+
   const html = head(L, { titulo, descricao: a.resumo || L.descricao, url: a.url, imagem: ogImg, tipo: 'article', extra, schema, alternates, trocaIdioma, post: a })
     + `<div class="bprog" aria-hidden="true"><i></i></div>
 <main>
-<article class="art" data-theme="light"${dataPost(a)} data-post-leitura="${a.leitura}">
-  <header class="ah">
-    <div class="wrap ah-in">
-      <nav class="ah-bc" aria-label="${L.voceEsta}"><a href="${L.base}">${esc(CFG.nome)}</a><span aria-hidden="true">/</span><a href="${catUrl(L, a.categoria)}">${esc(a.categoria)}</a></nav>
-      <h1 class="t"><span class="l1">${nbspLast(a.titulo)}</span></h1>
-      ${a.resumo ? `<p class="ah-sub rv" style="--d:.2s">${esc(a.resumo)}</p>` : ''}
-      <div class="ah-by rv" style="--d:.3s">
-        <span class="av"><picture><source srcset="/assets/img/junior-sturmer-rosto.webp" type="image/webp"><img src="/assets/img/junior-sturmer-rosto.jpg" width="96" height="96" alt="Junior Sturmer"></picture></span>
-        <span><b>Junior Sturmer</b><span class="bmeta"><time datetime="${iso(a.data)}">${L.dataLonga(a.data)}</time><i aria-hidden="true"></i>${L.leitura(a.leitura)}</span></span>
-      </div>
-    </div>
-  </header>
-  ${img ? `<div class="wrap ah-cover rv" style="--d:.35s">${picture(img, a.capaAlt, 'ah-pic', '(max-width: 1180px) 100vw, 1124px', true)}</div>` : ''}
-  <div class="wrap">
-    <div class="prose">
-${corpo}
-    </div>
-    <div class="art-ft">
-      ${linkNewsletter(L)}
-      ${compartilhar}
-    </div>
-    ${a.linkedin ? `<div class="art-orig"><a class="borig" href="${esc(a.linkedin)}" target="_blank" rel="noopener">${ICON.li}${L.noLinkedin} ${ICON.diag}</a></div>` : ''}
-    <aside class="bauthor" aria-label="${L.sobreAutor}">
-      <span class="av"><picture><source srcset="/assets/img/junior-sturmer-rosto.webp" type="image/webp"><img src="/assets/img/junior-sturmer-rosto.jpg" width="96" height="96" alt="" loading="lazy"></picture></span>
-      <div>
-        <span class="kicker">${L.quemEscreve}</span>
-        <p class="ba-n">Junior Sturmer</p>
-        <p>${L.bio}</p>
-        <div class="ba-acts"><a class="btn btn-ink btn-sm" href="${L.contato}">${L.conversarMarca}<span class="ar">${ICON.seta}</span></a><a class="lnk" href="${L.sobre}">${L.minhaHistoria} ${ICON.seta}</a></div>
-      </div>
-    </aside>
-  </div>
-</article>
+${artigoHtml}
 ${relacionados.length ? `<section class="bl brel" data-theme="light" aria-labelledby="rel-h">
   <div class="wrap">
     <div class="bcat"><h2 id="rel-h" class="t">${L.continue}</h2><a class="lnk" href="${L.base}">${L.verTodos} ${ICON.seta}</a></div>

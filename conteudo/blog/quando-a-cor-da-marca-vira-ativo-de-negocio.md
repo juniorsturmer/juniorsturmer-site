@@ -21,9 +21,15 @@ Na prática, a cor encurta o caminho. Na estrada, na prateleira ou na tela do ce
 
 **Tiffany.** Desde 1998 a joalheria trata aquele azul como propriedade: ele é marca registrada, e em 2001 ganhou da Pantone um tom feito só para ela, o 1837 Blue, que ninguém mais pode comprar ([fonte](https://press.tiffany.com/?p=197)). Do meu ponto de vista, a caixa azul faz parte do que o cliente paga. A joia já chega embalada como presente.
 
+[cor #81D8D0 Tiffany Blue]
+
 **John Deere.** Máquina agrícola, venda B2B, um mercado nada glamouroso. A combinação de verde e amarelo nos equipamentos está coberta por vários registros. E quem melhor explicou o valor dessa cor foi um concorrente. Num processo nos Estados Unidos, o presidente da FIMCO, que também pintava máquinas de verde e amarelo, justificou a escolha dizendo que era isso que os clientes pediam ([fonte](https://www.finnegan.com/en/insights/blogs/incontestable/use-of-green-and-yellow-for-agricultural-equipment-infringes-and-dilutes-deeres-trade-dress-rights.html)). A Deere ganhou a causa, e a Justiça reconheceu a combinação como marca famosa desde o fim dos anos 1960 ([fonte](https://www.farms.com/news/farm-equipment/deere-wins-trademark-lawsuit-in-protection-of-green-and-yellow-colors-128298.aspx)). Se o concorrente copia a sua cor para vender, ela já virou ativo. E isso num setor em que muita gente ainda acha que marca não importa, assunto de [Por que empresa B2B também precisa de marca](https://juniorsturmer.com.br/blog/por-que-empresa-b2b-tambem-precisa-de-marca/).
 
+[cor #367C2B Verde John Deere] [cor #FFDE00 Amarelo John Deere]
+
 **Nubank.** Roxo, num mercado de bancos que se divide entre laranja, vermelho e azul. No refresh mais recente da marca, o banco passou a preferir o logo dentro de um quadrado roxo, justamente para a cor aparecer em qualquer contexto, até numa parceria com outra marca ou numa tela branca ([fonte](https://blog.nubank.com.br/brand-refresh-como-renovamos-a-identidade-visual-do-nubank/)). Repare na ordem da decisão: ajustaram o logo para proteger a cor.
+
+[cor #820AD1 Roxo Nubank]
 
 ## Por que escolher a cor pelo significado costuma dar errado
 

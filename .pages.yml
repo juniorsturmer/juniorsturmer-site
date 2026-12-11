@@ -36,6 +36,12 @@ content:
         type: select
         options:
           values: [Branding, Posicionamento, Estratégia, Identidade visual, Negócios, Bastidores]
+      - name: formato
+        label: Formato da matéria
+        type: select
+        description: "Deixe em Automático para seguir a categoria (Branding: Ensaio, Posicionamento: Manifesto, Estratégia: Guia, Identidade visual: Visual, Negócios: Reportagem, Bastidores: Diário). Escolha outro só se este artigo pedir um desenho diferente."
+        options:
+          values: [Automático, Ensaio, Manifesto, Guia, Visual, Reportagem, Diário]
       - name: capa
         label: Imagem de capa
         type: image

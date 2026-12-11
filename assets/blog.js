@@ -65,6 +65,57 @@
     }
   }, true);
 
+  // ---------- formatos de matéria ----------
+  document.querySelectorAll('.art').forEach(function (artEl) {
+    // índice: destaca a seção que está sendo lida
+    var links = artEl.querySelectorAll('.toc a[href^="#"]');
+    if (links.length && 'IntersectionObserver' in window) {
+      var mapa = {};
+      links.forEach(function (l) { (mapa[l.getAttribute('href').slice(1)] = mapa[l.getAttribute('href').slice(1)] || []).push(l); });
+      var io = new IntersectionObserver(function (en) {
+        en.forEach(function (e) {
+          if (!e.isIntersecting || !mapa[e.target.id]) return;
+          links.forEach(function (l) { l.classList.remove('on'); });
+          mapa[e.target.id].forEach(function (l) { l.classList.add('on'); });
+        });
+      }, { rootMargin: '-15% 0px -70% 0px' });
+      artEl.querySelectorAll('.prose h2[id]').forEach(function (h) { io.observe(h); });
+    }
+
+    // guia: passos para marcar como feitos (fica salvo só neste navegador)
+    artEl.querySelectorAll('.passos').forEach(function (bx, idx) {
+      var chave = 'adl-passos:' + (artEl.getAttribute('data-post-id') || location.pathname) + ':' + idx;
+      var itens = bx.querySelectorAll('li[data-passo]');
+      var feitos = {};
+      try { feitos = JSON.parse(localStorage.getItem(chave) || '{}') || {}; } catch (e) { feitos = {}; }
+      var nEl = bx.querySelector('.passos-n'), bar = bx.querySelector('.passos-bar');
+      var atualiza = function () {
+        var n = 0;
+        itens.forEach(function (li) {
+          var on = !!feitos[li.getAttribute('data-passo')];
+          li.classList.toggle('feito', on);
+          var b = li.querySelector('.passo-ck');
+          if (b) b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          if (on) n++;
+        });
+        if (nEl) nEl.textContent = n;
+        if (bar) bar.style.setProperty('--p', (itens.length ? (n / itens.length) * 100 : 0) + '%');
+      };
+      itens.forEach(function (li) {
+        var b = li.querySelector('.passo-ck');
+        if (!b) return;
+        b.addEventListener('click', function () {
+          var k = li.getAttribute('data-passo');
+          if (feitos[k]) delete feitos[k]; else feitos[k] = 1;
+          try { localStorage.setItem(chave, JSON.stringify(feitos)); } catch (e) {}
+          atualiza();
+          if (feitos[k]) track('blog_passo_feito', junta(post, { passo: Number(k) }));
+        });
+      });
+      atualiza();
+    });
+  });
+
   // ---------- barra de progresso de leitura ----------
   var bar = document.querySelector('.bprog i');
   if (bar && prose) {

@@ -87,11 +87,13 @@ function blocos(md) {
       const html = render(t);
       const m = html.match(/^<p><strong>([\s\S]*?)<\/strong>\s*([\s\S]+?)<\/p>\s*$/);
       if (m && tiraTags(m[2]).trim().length > 2 && !/^<img/.test(m[2].trim())) {
-        out.push({ k: 'lead', titulo: m[1].replace(/[.:]\s*$/, ''), texto: limpaResto(m[2]) });
+        out.push({ k: 'lead', titulo: m[1].replace(/[.:]\s*$/, ''), texto: limpaResto(m[2]), html });
         continue;
       }
       const curto = tiraTags(html).trim();
-      const frase = curto.length > 0 && curto.length <= 80 && !/[:,]$/.test(curto) && !/<a |<img/.test(html);
+      // primeiro parágrafo longo pode ganhar capitular
+      if (!out.length && curto.length >= 180) { out.push({ k: 'p', html: html.replace(/^<p>/, '<p class="abre">') }); continue; }
+      const frase = out.length > 0 && curto.length > 0 && curto.length <= 80 && !/[:,]$/.test(curto) && !/<a |<img/.test(html);
       out.push({ k: frase ? 'frase' : 'p', html: frase ? html.replace(/^<p>/, '<p class="frase">') : html });
       continue;
     }
@@ -114,20 +116,24 @@ function blocos(md) {
   return out;
 }
 
-// parágrafos seguidos com título em negrito viram um grupo de blocos
+// parágrafos seguidos com título em negrito viram um grupo de blocos.
+// Um parágrafo sozinho começando em negrito continua parágrafo comum,
+// a menos que venha acompanhado de amostras de cor.
 function agrupaBlocos(lista) {
   const out = [];
   for (let i = 0; i < lista.length; i++) {
     const b = lista[i];
     if (b.k !== 'lead') { out.push(b); continue; }
-    const grupo = [];
+    const itens = [];
     while (i < lista.length && lista[i].k === 'lead') {
       const item = lista[i];
       const cores = lista[i + 1] && lista[i + 1].k === 'cores' ? lista[++i].html : '';
-      grupo.push(`<div class="bloco${cores ? ' tem-cor' : ''}">${cores ? `<div class="bloco-cor">${cores}</div>` : ''}<div class="bloco-tx"><h3 class="bloco-t">${item.titulo}</h3><p>${item.texto}</p></div></div>`);
+      itens.push({ item, cores });
       i++;
     }
     i--;
+    if (itens.length === 1 && !itens[0].cores) { out.push({ k: 'p', html: itens[0].item.html }); continue; }
+    const grupo = itens.map(({ item, cores }) => `<div class="bloco${cores ? ' tem-cor' : ''}">${cores ? `<div class="bloco-cor">${cores}</div>` : ''}<div class="bloco-tx"><h3 class="bloco-t">${item.titulo}</h3><p>${item.texto}</p></div></div>`);
     out.push({ k: 'blocos', html: `<div class="blocos" data-n="${grupo.length}">${grupo.join('')}</div>` });
   }
   return out;
@@ -161,8 +167,9 @@ export function montaCorpo(md, fmt, lang) {
 
   // rótulos de citação por formato
   const quote = (b) => {
-    if (fmt === 'guia') return b.html.replace('<blockquote>', `<blockquote class="regra"><span class="q-k">${T.regra}</span>`);
-    if (fmt === 'diario') return `<div class="nota"><span class="q-k">${T.nota}</span>${b.html}</div>`;
+    const comAutor = (b.html.match(/<p[ >]/g) || []).length > 1;
+    if (fmt === 'guia') return b.html.replace('<blockquote>', comAutor ? '<blockquote class="regra cita">' : `<blockquote class="regra"><span class="q-k">${T.regra}</span>`);
+    if (fmt === 'diario') return `<div class="nota">${comAutor ? '' : `<span class="q-k">${T.nota}</span>`}${b.html}</div>`;
     if (fmt === 'visual') return `<figure class="chip-q">${b.html}<figcaption><b>Além do Logo</b><code>#D0FF0D</code></figcaption></figure>`;
     if (fmt === 'reportagem') return b.html.replace('<blockquote>', '<blockquote class="puxada">');
     return b.html;
@@ -213,7 +220,7 @@ export function montaCorpo(md, fmt, lang) {
     const abre = secoes[0].itens.map(html1).join('\n');
     const etapas = secoes.slice(1).map((s) => `<section class="etapa" id="etapa-${s.h.id}"><span class="etapa-n" aria-hidden="true">${s.h.num}</span><div class="etapa-c">${s.h.html}\n${s.itens.map(html1).join('\n')}</div></section>`).join('\n');
     const fim = fecho.length ? `<div class="fecho">${fecho.map(html1).join('\n')}<p class="assina">${T.assina}<span>${T.cidade}</span></p></div>` : `<p class="assina">${T.assina}<span>${T.cidade}</span></p>`;
-    html = `${abre}\n<div class="linha">${etapas}</div>\n${fim}`;
+    html = `${abre}\n${etapas ? `<div class="linha">${etapas}</div>\n` : ''}${fim}`;
   } else {
     html = plano();
   }

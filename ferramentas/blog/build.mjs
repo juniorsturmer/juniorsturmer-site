@@ -624,8 +624,13 @@ async function paginaArtigo(L, a, todos) {
     cabecalho = `<header class="ah dark" data-theme="dark"><div class="wrap ah-in">${bc}${h1}<div class="ah-row">${sub}${by}</div></div></header>${img ? `<div class="ah-cover-m">${capa}</div>` : ''}`;
   } else if (F === 'guia') {
     const numero = montado.passos || montado.toc.length;
-    cabecalho = `<header class="ah" data-theme="light"><div class="wrap ah-g"><div class="ah-in">${bc}<span class="ah-k">${T.guia}</span>${h1}${sub}${by}</div>
-      <aside class="ficha rv" style="--d:.25s"><div class="ficha-n"><div><b>${numero}</b><span>${montado.passos ? T.passos : T.secoes}</span></div><div><b>${a.leitura}</b><span>${T.minLeitura}</span></div></div>${indice(T.nesteGuia)}</aside>
+    const caixas = (numero ? `<div><b>${numero}</b><span>${montado.passos ? T.passos : T.secoes}</span></div>` : '') + `<div><b>${a.leitura}</b><span>${T.minLeitura}</span></div>`;
+    // sem passos e sem seções, a ficha lateral não tem o que mostrar
+    const ficha = numero || montado.toc.length > 1
+      ? `<aside class="ficha rv" style="--d:.25s"><div class="ficha-n">${caixas}</div>${montado.toc.length > 1 ? indice(T.nesteGuia) : ''}</aside>`
+      : '';
+    cabecalho = `<header class="ah" data-theme="light"><div class="wrap ah-g${ficha ? '' : ' so'}"><div class="ah-in">${bc}<span class="ah-k">${T.guia}</span>${h1}${sub}${by}</div>
+      ${ficha}
     </div></header>${capa}`;
   } else if (F === 'visual') {
     cabecalho = `<header class="ah${img ? '' : ' sem-img'}" data-theme="dark">${img ? `<div class="ahv-img">${fotoCapa('100vw')}</div><div class="ahv-ov" aria-hidden="true"></div>` : ''}<div class="wrap ah-in">${bc}${h1}<div class="ah-row">${sub}${by}</div></div></header>`;
@@ -640,7 +645,7 @@ async function paginaArtigo(L, a, todos) {
   const artigoHtml = `<article class="art fmt-${F}"${dataPost(a)} data-post-leitura="${a.leitura}" data-formato="${F}">
   ${cabecalho}
   <div class="wrap art-body" data-theme="light">
-    ${F === 'ensaio' && montado.toc.length ? `<aside class="art-aside">${indice(T.nesteArtigo)}</aside>` : ''}
+    ${F === 'ensaio' && montado.toc.length >= 3 ? `<aside class="art-aside">${indice(T.nesteArtigo)}</aside>` : ''}
     <div class="art-main">
       <div class="prose">
 ${corpo}

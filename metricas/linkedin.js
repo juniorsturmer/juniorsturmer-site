@@ -75,8 +75,9 @@
     } catch (e) { MSG = `Não foi possível: ${e.message}`; return null; }
   }
 
-  async function importarArquivos(arquivos) {
-    ENVIANDO = true; MSG = `Lendo ${arquivos.length} ${arquivos.length === 1 ? 'arquivo' : 'arquivos'}...`; P.redesenhar();
+  async function importarArquivos(arquivos, substituir) {
+    ENVIANDO = true; MSG = `${substituir ? 'Apagando os relatórios antigos e lendo' : 'Lendo'} ${arquivos.length} ${arquivos.length === 1 ? 'arquivo' : 'arquivos'}...`; P.redesenhar();
+    if (substituir && !(await enviar('limpar-importacoes'))) { ENVIANDO = false; P.redesenhar(); return; }
     const resumos = [];
     for (const f of arquivos) {
       try {
@@ -87,7 +88,7 @@
       } catch (e) { resumos.push(`${f.name}: ${e.message}`); }
     }
     ENVIANDO = false;
-    MSG = `Importado. ${resumos.join(' · ')}`;
+    MSG = `${substituir ? 'Histórico refeito só com os arquivos novos.' : 'Importado.'} ${resumos.join(' · ')}`;
     P.redesenhar();
   }
 
@@ -170,10 +171,15 @@
       ${P.dados() ? '' : `<div class="callout" style="margin-bottom:16px">${tagExemplo} Sem conexão com o servidor (teste local). No painel publicado, a importação fica disponível aqui.</div>`}
       ${MSG ? `<div class="callout" style="margin-bottom:16px">${esc(MSG)}</div>` : ''}
       <div class="grid g-main">
-        <div class="card">${cardH('Importar do LinkedIn', ult ? `Última importação ${dataCurta(ymdLocal(new Date(ult.em)))}${diasImp >= 8 ? ` · <span class="dn-s">há ${diasImp} dias</span>` : ''}${ln.diarioDe ? ` · histórico de ${dataCurta(ln.diarioDe)} a ${dataCurta(ln.diarioAte)}` : ''}` : 'Nenhum arquivo importado ainda', 'ln_import', 'linkedin')}
-          <label class="ln-drop" id="ln-drop"><input type="file" id="ln-arq" accept=".xlsx,.csv" multiple hidden><b>${ENVIANDO ? 'Importando...' : 'Escolha ou arraste os arquivos exportados'}</b><span>.xlsx ou .csv · vários de uma vez · de qualquer período</span></label>
+        <div class="card">${cardH('Relatórios do LinkedIn', ult ? `Última importação ${dataCurta(ymdLocal(new Date(ult.em)))}${diasImp >= 8 ? ` · <span class="dn-s">há ${diasImp} dias</span>` : ''}${ln.diarioDe ? ` · histórico de ${dataCurta(ln.diarioDe)} a ${dataCurta(ln.diarioAte)}` : ''}` : 'Nenhum arquivo importado ainda', 'ln_import', 'linkedin')}
+          <label class="ln-drop" id="ln-drop"><input type="file" id="ln-arq" accept=".xlsx,.csv" multiple hidden><b>${ENVIANDO ? 'Importando...' : '+ Adicionar relatórios'}</b><span>Escolha ou arraste os arquivos exportados · .xlsx ou .csv · vários de uma vez · soma ao que já existe</span></label>
+          <div class="ln-acoes">
+            <label class="btn ${ENVIANDO ? 'desliga' : ''}" title="Apaga os relatórios importados e monta o histórico só com os arquivos que você escolher agora">Recomeçar com arquivos novos<input type="file" id="ln-substituir" accept=".xlsx,.csv" multiple hidden></label>
+            ${(ln.importacoes || []).length ? '<button type="button" class="btn" id="ln-limpar" title="Apaga todos os relatórios importados. Os registros manuais continuam.">Apagar todos os relatórios</button>' : ''}
+          </div>
           ${comoExportar()}
-          ${(ln.importacoes || []).length ? `<div class="lst mt-s">${ln.importacoes.slice(0, 4).map((x) => `<div class="lst-i"><div>${esc(x.arquivo)}<small>${[x.dias && `${x.dias} dias${x.de ? ` (${dataCurta(x.de)} a ${dataCurta(x.ate)})` : ''}`, x.posts && `${x.posts} posts`, x.seguidores && 'seguidores', x.publico && 'público'].filter(Boolean).join(' · ')}</small></div><div class="r"><small>${dataCurta(ymdLocal(new Date(x.em)))}</small></div></div>`).join('')}</div>` : ''}
+          ${(ln.importacoes || []).length ? `<div class="lst mt-s ln-imps">${ln.importacoes.map((x) => `<div class="lst-i"><div>${esc(x.arquivo)}<small>${[x.dias && `${x.dias} dias${x.de ? ` (${dataCurta(x.de)} a ${dataCurta(x.ate)})` : ''}`, x.posts && `${x.posts} posts`, x.seguidores && 'seguidores', x.publico && 'público'].filter(Boolean).join(' · ')}${x.legado ? ' · importado antes da atualização de hoje: apagar remove os antigos juntos' : ''}</small></div><div class="r"><small>${dataCurta(ymdLocal(new Date(x.em)))}</small><button type="button" class="lnk ln-apagar" data-ln-imp="${esc(x.id || 'legado')}">apagar</button></div></div>`).join('')}</div>
+          <div class="card-s" style="margin-top:8px">Apagar um relatório refaz o histórico com os que sobraram. Os registros manuais ao lado não são afetados.</div>` : ''}
         </div>
         <div class="card">${cardH('Registro rápido', 'O que a exportação não traz', 'ln_news', 'calendario')}
           <form id="ln-manual" class="ln-manual">
@@ -212,6 +218,13 @@
     if (k !== 'linkedin') return;
     const arq = $('#ln-arq');
     if (arq) arq.addEventListener('change', () => { if (arq.files.length) importarArquivos([...arq.files]); });
+    const sub = $('#ln-substituir');
+    if (sub) sub.addEventListener('change', () => { if (sub.files.length) importarArquivos([...sub.files], true); });
+    // apagar pede um segundo clique para confirmar
+    const confirmar = (b, texto) => { if (b.dataset.certeza === '1') return true; b.dataset.certeza = '1'; b.textContent = texto; setTimeout(() => { if (document.body.contains(b)) { b.dataset.certeza = ''; b.textContent = b.dataset.original; } }, 5000); return false; };
+    const limparB = $('#ln-limpar');
+    if (limparB) { limparB.dataset.original = limparB.textContent; limparB.addEventListener('click', async () => { if (!confirmar(limparB, 'Clique de novo para apagar todos')) return; limparB.disabled = true; const j = await enviar('limpar-importacoes'); if (j) MSG = 'Todos os relatórios foram apagados. Os registros manuais continuam.'; P.redesenhar(); }); }
+    document.querySelectorAll('[data-ln-imp]').forEach((b) => { b.dataset.original = b.textContent; b.addEventListener('click', async () => { if (!confirmar(b, 'confirmar')) return; b.disabled = true; const j = await enviar('apagar-importacao', { id: b.dataset.lnImp }); if (j) MSG = 'Relatório apagado e histórico refeito.'; P.redesenhar(); }); });
     const drop = $('#ln-drop');
     if (drop) {
       ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('sobre'); }));

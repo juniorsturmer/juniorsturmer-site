@@ -58,6 +58,7 @@
     site_leads: ['Pedidos de contato enviados pelo formulário.', 'Evento generate_lead no GA4, que dispara na página de obrigado depois do envio.'],
     presenca: ['Sua nota de relevância como nome na sua área, de 0 a 100.', 'Média ponderada de 5 partes: buscas pelo seu nome (30%), menções na web (30%), marcações no Instagram (15%), sites que mandam visitas (10%) e presença nas IAs (15%). Janela dos últimos 90 dias.'],
     grafico: ['Evolução diária do indicador escolhido.', 'Linha cheia: período atual. Linha tracejada: período anterior de mesmo tamanho, para comparar o ritmo.'],
+    semana: ['As tarefas que mais mexem nos números agora.', 'Juntei as leituras automáticas do CRM, do Google, do blog, do Instagram, do LinkedIn e da Presença. Vermelho primeiro (atenção), depois verde (oportunidade) e cinza (informação). Clique para abrir a aba.'],
     metas: ['Metas do mês e se você está no ritmo para bater.', 'Projeção = resultado até hoje ÷ dias passados × dias do mês. "No ritmo" quando a projeção alcança a meta.'],
     meta_seg: ['Seguidores líquidos que você quer ganhar no mês.', 'Meta sugerida = média de seguidores líquidos dos últimos 3 meses × 1,15. Se o mês anterior foi melhor que isso, a meta passa a ser o mês anterior.'],
     meta_leads: ['Pedidos de contato pelo site no mês.', 'Meta sugerida = média dos últimos 3 meses × 1,15, com mínimo de 2.'],
@@ -1122,7 +1123,7 @@
 
   // ---------- componentes da tela de SEO ----------
   function subnavIg(ativo) {
-    return `<div class="subnav" role="tablist"><a href="#/instagram" role="tab" aria-selected="${ativo === 'instagram'}">Desempenho</a><a href="#/instagram-seo" role="tab" aria-selected="${ativo === 'seo'}">SEO e alcance</a></div>`;
+    return `<div class="subnav" role="tablist"><a href="#/instagram" role="tab" aria-selected="${ativo === 'instagram'}">Desempenho</a><a href="#/instagram-seo" role="tab" aria-selected="${ativo === 'seo'}">SEO e alcance</a><a href="#/instagram-ref" role="tab" aria-selected="${ativo === 'ref'}">Referências</a></div>`;
   }
   const corNota = (v) => (v >= 70 ? 'ok' : v >= 45 ? 'mid' : 'low');
   function medidor(v, grande) {
@@ -1401,39 +1402,89 @@
   // ---------- telas ----------
   const VIEWS = {
     geral: {
-      nome: 'Visão geral', ico: 'geral', sub: 'Site, blog, Instagram e presença em uma tela.',
+      nome: 'Visão geral', ico: 'geral', sub: 'Negócio, nome e distribuição, nessa ordem de importância.',
       html() {
+        const PP = window.PAINEL;
         const R = real('site') ? DADOS.site : null;
         const v = R ? { atual: R.atual.usuarios, ant: R.ant.usuarios } : total('visitas');
         const l = R ? { atual: R.atual.leads, ant: R.ant.leads } : total('leads');
         const G = igDados();
         const a = G.alcance, liq = G.liq;
-        const j = janela();
-        const itA = G.eng, itP = G.engA;
         const metas = metasDoMes();
+        const C = PP.crm ? PP.crm.resumo() : null;
+        const SEO = PP.extras ? PP.extras.seo() : null;
+        const IA = PP.extras ? PP.extras.ias() : null;
+        const LN = PP.linkedin ? PP.linkedin.resumo() : null;
+        const bl = total('blogLeitores');
+        const pw = PRESENCA.comp.find((x) => x.k === 'pr_web');
+        const brl = (x) => (x >= 1e4 ? `R$ ${n(x / 1e3, 0)} mil` : `R$ ${n(x)}`);
+        // o que fazer esta semana: junta as leituras de todas as abas
+        const tarefas = [];
+        if (PP.crm) tarefas.push(...PP.crm.acoes());
+        if (PP.extras) tarefas.push(...PP.extras.acoes());
+        if (PP.linkedin) tarefas.push(...PP.linkedin.acoes());
+        try {
+          const li = leiturasIg(analiseIg(), G).filter(([c]) => c !== 'info').slice(0, 2);
+          li.forEach(([c, t]) => tarefas.push({ cor: c, t: 'Instagram', d: t, link: '#/instagram', html: true }));
+        } catch (e) { /* sem análise */ }
+        const { medV, medC } = medianasBlog();
+        const dist = POSTS_BLOG.filter((p) => p.valido && diagnostico(p, medV, medC).k === 'distribuir').sort((x, y) => y.comp - x.comp)[0];
+        if (dist) tarefas.push({ cor: 'ok', t: `Leve "${dist.t}" para o LinkedIn e o Instagram`, d: 'Quem abre lê até o fim, mas pouca gente chega até ele.', link: '#/blog' });
+        const ordem = { alerta: 0, ok: 1, info: 2 };
+        const lista = tarefas.sort((x, y) => (ordem[x.cor] ?? 3) - (ordem[y.cor] ?? 3)).slice(0, 8);
+        const nr = C ? C.norteMes : 0, meta = C ? C.meta : 0;
+        const pctMeta = meta ? clamp((nr / meta) * 100, 0, 100) : 0;
         return `
-        <div class="grid g-kpi">
+        <div class="sec-t"><b>1</b>Negócio<span>o que o site e o conteúdo trazem de cliente</span></div>
+        <div class="grid g-norte">
+          <a class="card norte" href="#/crm">
+            <div class="norte-t">Métrica principal ${i('crm_norte')}</div>
+            <div class="norte-n"><b>${n(nr)}</b><span>de ${n(meta)} em ${MESES_L[HOJE.getMonth()]}</span></div>
+            <div class="norte-s">Conversas com empresários de fora do seu círculo</div>
+            <div class="bar"><span style="width:${pctMeta}%"></span></div>
+            <div class="norte-f"><span>${C ? `${n(C.norte)} no período escolhido` : ''}</span>${C ? delta(C.norte, C.norteAnt) : ''}</div>
+            ${PP.crm && !PP.crm.real() ? `<div class="norte-f">${tagExemplo}</div>` : ''}
+          </a>
+          <div class="grid g-kpi-4">
+            ${kpi({ ico: 'pessoas', label: 'Contatos novos', tip: 'crm_leads', valor: n(C ? C.leads : 0), delta: C ? delta(C.leads, C.leadsAnt) : '', nota: C ? `${n(C.fora)} de fora do círculo` : undefined })}
+            ${kpi({ ico: 'alvo', label: 'Leads pelo site', tip: 'site_leads', valor: n(l.atual), delta: delta(l.atual, l.ant), nota: v.atual ? `${pct((l.atual / v.atual) * 100)} das visitas` : undefined })}
+            ${kpi({ ico: 'envio', label: 'Propostas enviadas', tip: 'crm_propostas', valor: n(C ? C.props : 0), delta: C ? delta(C.props, C.propsAnt) : '', nota: C && C.propsValor ? brl(C.propsValor) : undefined })}
+            ${kpi({ ico: 'trofeu', label: 'Projetos fechados', tip: 'crm_fechados', valor: n(C ? C.fechados : 0), delta: C ? delta(C.fechadosValor, C.fechadosValorAnt) : '', nota: C && C.fechadosValor ? brl(C.fechadosValor) : C && C.abertos ? `${n(C.abertos)} em aberto` : undefined })}
+          </div>
+        </div>
+        <div class="sec-t"><b>2</b>Nome<span>quanto Junior Sturmer é procurado e citado</span></div>
+        <div class="grid g-kpi-4">
+          ${kpi({ ico: 'presenca', label: 'Nota de Presença', tip: 'presenca', valor: `${PRESENCA.nota}<small>/100</small>`, delta: deltaPresenca(), nota: faixa(PRESENCA.nota) })}
+          ${kpi({ ico: 'lupa', label: 'Buscas pelo seu nome', tip: 'seo_marca', valor: SEO ? n(SEO.marca.impressoes) : '–', delta: SEO ? delta(SEO.marca.impressoes, SEO.marcaAnt.impressoes) : '', nota: SEO && !SEO.real ? 'exemplo' : undefined })}
+          ${kpi({ ico: 'faisca', label: 'Visitas vindas de IAs', tip: 'seo_ia', valor: IA ? n(IA.sessoes) : '–', delta: IA ? delta(IA.sessoes, IA.sessoesAnt) : '' })}
+          ${kpi({ ico: 'mega', label: 'Menções na web', tip: 'pr_web', valor: pw ? pw.det.split(' ')[0] : '–', nota: 'pontos nos últimos 90 dias' })}
+        </div>
+        <div class="sec-t"><b>3</b>Distribuição<span>quanta gente o conteúdo alcança</span></div>
+        <div class="grid g-kpi-5">
           ${kpi({ ico: 'pessoas', label: 'Seguidores no Instagram', tip: 'ig_seguidores', valor: n(G.seguidores), delta: delta(liq.atual, liq.ant), nota: `${liq.atual >= 0 ? '+' : ''}${n(liq.atual)} no período` })}
           ${kpi({ ico: 'olho', label: 'Alcance no Instagram', tip: 'ig_alcance', valor: compacto(a.atual), delta: delta(a.atual, a.ant) })}
-          ${kpi({ ico: 'faisca', label: 'Engajamento por alcance', tip: 'ig_engajamento', valor: pct(itA), delta: deltaPts(itA, itP) })}
+          ${kpi({ ico: 'linkedin', label: 'Impressões no LinkedIn', tip: 'ln_impr', valor: LN ? compacto(LN.impr.atual) : '–', delta: LN ? delta(LN.impr.atual, LN.impr.ant) : '', nota: LN ? undefined : 'suba a exportação na aba LinkedIn' })}
+          ${kpi({ ico: 'livro', label: 'Leitores do blog', tip: 'blog_leitores', valor: n(bl.atual), delta: delta(bl.atual, bl.ant) })}
           ${kpi({ ico: 'site', label: 'Visitas ao site', tip: 'site_visitas', valor: n(v.atual), delta: delta(v.atual, v.ant) })}
-          ${kpi({ ico: 'alvo', label: 'Leads pelo site', tip: 'site_leads', valor: n(l.atual), delta: delta(l.atual, l.ant) })}
-          ${kpi({ ico: 'presenca', label: 'Nota de Presença', tip: 'presenca', valor: `${PRESENCA.nota}<small>/100</small>`, delta: deltaPresenca(), nota: PRESENCA.nota90 === null ? 'sem comparação ainda' : 'vs 90 dias anteriores' })}
         </div>
         <div class="grid g-main mt">
-          ${graficoCard('geral', REAL.ig ? ['visitas', 'leads', 'alcance'] : ['visitas', 'leads', 'alcance', 'envios'], 'Desempenho', 'Evolução diária no período escolhido')}
+          <div class="card">${cardH('O que fazer esta semana', 'Juntei as leituras de todas as abas', 'semana', 'check')}
+            ${lista.length ? `<ul class="semana">${lista.map((x) => `<li class="lo-${x.cor}"><a href="${x.link || '#/'}"><b>${x.html ? x.t : esc(x.t)}</b>${x.d ? `<span>${x.html ? x.d : esc(x.d)}</span>` : ''}</a></li>`).join('')}</ul>` : '<div class="card-s">Nada pendente. Bom momento para uma ação de autoridade externa.</div>'}
+          </div>
           <div class="card">${cardH('Metas do mês', `${MESES_L[HOJE.getMonth()]} de ${HOJE.getFullYear()}`, 'metas', 'alvo')}
+            ${metaBloco({ nome: 'Conversas fora do círculo', tip: 'crm_norte', atual: nr, meta: Math.max(1, meta), proj: Math.round((nr / HOJE.getDate()) * new Date(HOJE.getFullYear(), HOJE.getMonth() + 1, 0).getDate()), rodape: 'Métrica principal · meta definida no CRM' })}
             ${metaBloco(metas.seg)}${metaBloco(metas.leads)}${metaBloco(metas.blog)}${metaBloco(metas.ig)}
           </div>
         </div>
-        <div class="card mt">${cardH('Top posts do Instagram', 'Índice de Desempenho no período, contra a sua mediana de 90 dias', 'top_ig', 'trofeu', '<a class="btn" href="#/instagram">Ver ranking completo</a>')}${topPostsIg(analiseIg())}</div>
         <div class="grid g-main mt">
-          <div class="card">${cardH('Top 5 do blog', 'Índice de Aderência no período', 'top_blog', 'livro', '<a class="btn" href="#/blog">Ver ranking completo</a>')}${POSTS_BLOG.some((p) => p.valido) ? rankingBlog(5, true) : '<div class="card-s">Nenhum artigo lido no período.</div>'}</div>
+          ${graficoCard('geral', REAL.ig ? ['visitas', 'leads', 'alcance'] : ['visitas', 'leads', 'alcance', 'envios'], 'Desempenho', 'Evolução diária no período escolhido')}
           <div class="card">${cardH('Nota de Presença', 'Junior Sturmer nas redes e na web', 'presenca', 'presenca', '<a class="btn" href="#/presenca">Detalhes</a>')}
             <div class="ring-w">${anel(PRESENCA.nota)}<div><div class="faixa-n">${faixa(PRESENCA.nota)}</div><div class="card-s">${deltaPresenca()} ${PRESENCA.nota90 === null ? 'sem comparação ainda' : 'em relação aos 90 dias anteriores'}</div>
             <div class="faixas">${FAIXAS.map((_, k) => `<span class="${k <= FAIXAS.indexOf(faixa(PRESENCA.nota)) ? 'on' : ''}"></span>`).join('')}</div></div></div>
           </div>
-        </div>`;
+        </div>
+        <div class="card mt">${cardH('Top posts do Instagram', 'Índice de Desempenho no período, contra a sua mediana de 90 dias', 'top_ig', 'trofeu', '<a class="btn" href="#/instagram">Ver ranking completo</a>')}${topPostsIg(analiseIg())}</div>
+        <div class="card mt">${cardH('Top 5 do blog', 'Índice de Aderência no período', 'top_blog', 'livro', '<a class="btn" href="#/blog">Ver ranking completo</a>')}${POSTS_BLOG.some((p) => p.valido) ? rankingBlog(5, true) : '<div class="card-s">Nenhum artigo lido no período.</div>'}</div>`;
       },
     },
 
@@ -1596,7 +1647,6 @@
       html() {
         const P = PRESENCA;
         atualizarPresenca();
-        const citacoes = soma(P.ia.res.map((r) => soma(r)));
         return `
         <div class="grid g-main">
           <div class="card">${cardH('Nota de Presença', 'Últimos 90 dias', 'presenca', 'presenca')}
@@ -1618,19 +1668,16 @@
             <div class="callout mt"><b>Nomes monitorados ${i('pr_nomes')}</b>Junior Sturmer · Jacir Sturmer · Jacir Sturmer Junior · Jacir Alexandre Selzler Sturmer Junior · Jacir Junior (só com TruckPag)</div>
           </div>
         </div>
-        ${presencaListas()}
-        <div class="card mt">${cardH('Presença nas IAs', `${citacoes} citação${citacoes === 1 ? '' : 'ões'} em ${P.ia.perguntas.length * P.ia.ias.length} checagens · checagem mensal`, 'pr_ia', 'faisca')}
-          <div class="tbl-wrap"><table class="ia"><thead><tr><th>Pergunta</th>${P.ia.ias.map((x) => `<th>${x}</th>`).join('')}</tr></thead><tbody>
-          ${P.ia.perguntas.map((q, k) => `<tr><td>${esc(q)}</td>${P.ia.res[k].map((r) => `<td><span class="d ${r ? 'ok' : ''}" title="${r ? 'Citou você' : 'Não citou'}"></span></td>`).join('')}</tr>`).join('')}
-          </tbody></table></div>
-        </div>`;
+        ${presencaListas()}`;
       },
     },
   };
 
   // ---------- navegação ----------
   function montarNav() {
-    $('#nav').innerHTML = Object.entries(VIEWS).filter(([, v]) => !v.oculto).map(([k, v]) => `<a class="nav-i" href="#/${k}" data-v="${k}">${ico(v.ico)}${v.nome}</a>`).join('');
+    const ORDEM = ['geral', 'crm', 'site', 'seo', 'blog', 'instagram', 'linkedin', 'presenca'];
+    const chaves = [...ORDEM.filter((k) => VIEWS[k]), ...Object.keys(VIEWS).filter((k) => !ORDEM.includes(k))];
+    $('#nav').innerHTML = chaves.filter((k) => !VIEWS[k].oculto).map((k) => `<a class="nav-i" href="#/${k}" data-v="${k}">${ico(VIEWS[k].ico)}${VIEWS[k].nome}</a>`).join('');
     document.querySelectorAll('[data-ico]').forEach((el) => { el.innerHTML = ICO[el.dataset.ico] || ''; });
     $('#periodo').innerHTML = PERIODOS.map(([k, t]) => `<button type="button" role="tab" data-p="${k}" aria-selected="${k === periodo}">${t}</button>`).join('');
     $('#periodo').addEventListener('click', (e) => {
@@ -1649,7 +1696,8 @@
   function render() {
     const k = viewAtual();
     const v = VIEWS[k];
-    document.querySelectorAll('#nav .nav-i').forEach((a) => a.classList.toggle('is-on', a.dataset.v === k || (k === 'instagram-seo' && a.dataset.v === 'instagram')));
+    const pai = v.pai || (k.startsWith('instagram-') ? 'instagram' : k);
+    document.querySelectorAll('#nav .nav-i').forEach((a) => a.classList.toggle('is-on', a.dataset.v === pai));
     $('#titulo').innerHTML = k === 'geral' ? 'Visão <em>geral.</em>' : `${v.nome}<em>.</em>`;
     $('#subtitulo').textContent = v.sub;
     document.title = `${v.nome} | Painel de métricas`;
@@ -1659,6 +1707,7 @@
     ligarBlog();
     ligarIg();
     ligarSeo();
+    LIGADORES.forEach((f) => { try { f(k); } catch (e) { console.warn('[painel]', e); } });
     const bd = $('#ig-desconectar');
     if (bd) bd.addEventListener('click', async () => {
       bd.disabled = true;
@@ -1702,7 +1751,7 @@
 
   // ---------- conexões ----------
   function mostrarConexoes(c) {
-    const itens = [['ga4', 'GA4'], ['searchConsole', 'Search Console'], ['instagram', 'Instagram'], ['alerts', 'Google Alerts']];
+    const itens = [['ga4', 'GA4'], ['searchConsole', 'Search Console'], ['instagram', 'Instagram'], ['linkedin', 'LinkedIn (planilha)'], ['alerts', 'Google Alerts']];
     $('#conexoes').innerHTML = `<b>Conexões</b>${itens.map(([k, t]) => `<div><span class="st ${c && c[k] ? 'ok' : ''}"></span>${t}</div>`).join('')}`;
   }
   function nomePagina(u) {
@@ -1865,6 +1914,24 @@
       PRESENCA.marcos[0].ok = conf.some((x) => x.marco === 'entrevista');
       PRESENCA.marcos[1].ok = conf.some((x) => x.marco === 'palestra');
     }
+    if (real('presenca') && DADOS.presenca.ia) {
+      const corteMes = ymdLocal(new Date(HOJE.getTime() - 89 * 864e5)).slice(0, 7);
+      const m = (DADOS.presenca.ia.meses || []).find((x) => x.mes >= corteMes);
+      if (m) {
+        const cit = soma(m.res.map((r) => soma(r)));
+        const total = m.res.length * (m.res[0] || []).length;
+        Object.assign(c.pr_ia, { real: true, nota: nota(cit, 20), det: `${cit} ${cit === 1 ? 'citação' : 'citações'} em ${total} checagens (${m.mes.split('-').reverse().join('/')})` });
+        PRESENCA.ia.res = m.res;
+        if (DADOS.presenca.ia.ias) PRESENCA.ia.ias = DADOS.presenca.ia.ias;
+        PRESENCA.marcos[2].ok = m.res.slice(1).some((r) => soma(r) > 0);
+      } else c.pr_ia.det = 'checagem do mês ainda não registrada';
+    }
+    const MI = DADOS && DADOS.referenciasIg && DADOS.referenciasIg.marcacoes;
+    if (MI && MI.em && !MI.erro) {
+      const corte = ymdLocal(new Date(HOJE.getTime() - 89 * 864e5));
+      const q = (MI.itens || []).filter((x) => String(x.dia) >= corte).length;
+      Object.assign(c.pr_ig, { real: true, nota: nota(q, 15), det: `${n(q)} ${q === 1 ? 'marcação' : 'marcações'} em 90 dias` });
+    } else if (MI && MI.erro) c.pr_ig.det = 'aguardando a Meta liberar as marcações';
     PRESENCA.nota = Math.round(soma(PRESENCA.comp.map((x) => (x.peso / 100) * x.nota)));
     if (PRESENCA.comp.some((x) => x.real)) PRESENCA.nota90 = null;
   }
@@ -1895,6 +1962,7 @@
       if (I.serie && I.serie.alcance.length === DIAS) { S.alcance = I.serie.alcance; S.liquidos = I.serie.novos; }
       GRAF.liquidos.nome = 'Novos seguidores';
     }
+    APLICADORES.forEach((f) => { try { f(DADOS); } catch (e) { console.warn('[painel]', e); } });
     atualizarPresenca();
   }
   function horaColeta(ms) {
@@ -1907,13 +1975,15 @@
     if (!REAL.site) exemplo.push('Site');
     if (!REAL.blog) exemplo.push('Blog');
     if (!REAL.ig) exemplo.push('Instagram');
-    exemplo.push(REAL.presenca ? 'Presença (marcações e IAs)' : 'Presença (menções, marcações e IAs)');
+    const semReal = PRESENCA.comp.filter((x) => !x.real).map((x) => ({ pr_busca: 'buscas', pr_web: 'menções', pr_ig: 'marcações', pr_sites: 'sites', pr_ia: 'IAs' }[x.k]));
+    if (semReal.length) exemplo.push(`Presença (${semReal.join(', ')})`);
     const erros = DADOS && DADOS.erros ? Object.entries(DADOS.erros) : [];
     const ig = DADOS && DADOS.instagram && DADOS.instagram.coleta && DADOS.instagram.coleta.erros ? Object.entries(DADOS.instagram.coleta.erros).filter(([k]) => !k.startsWith('midia:')).slice(0, 3) : [];
     ig.forEach(([k, m]) => erros.push([`instagram ${k}`, m]));
     const al = DADOS && DADOS.presenca && DADOS.presenca.coleta && DADOS.presenca.coleta.erros ? Object.entries(DADOS.presenca.coleta.erros) : [];
     al.forEach(([k, m]) => erros.push([`Google Alerts ${k}`, m]));
     const el = $('#demo');
+    if (!exemplo.length && !erros.length) { el.hidden = true; return; }
     el.hidden = false;
     const tudo = !REAL.site && !REAL.blog && !REAL.ig;
     el.innerHTML = `<span class="demo-dot" aria-hidden="true"></span><span>${tudo ? '<strong>Dados de exemplo.</strong> Os números reais entram conforme cada conexão for configurada no Netlify.' : `<strong>Dados de exemplo em:</strong> ${exemplo.join(', ')}. O resto já é real.`}${erros.length ? `<br><strong>Erro na conexão</strong> ${erros.map(([k, m]) => `${esc(k)}: ${esc(m)}`).join(' · ')}` : ''}</span>`;
@@ -1945,11 +2015,33 @@
   }
   setInterval(atualizarAgora, 60000);
 
+  // ---------- módulos (crm.js, linkedin.js, extras.js) ----------
+  const LIGADORES = [];
+  const APLICADORES = [];
+  window.PAINEL = {
+    h: { $, n, compacto, pct, esc, soma, clamp, MESES, MESES_L, tempo, ico, badge, i, kpi, cardH, delta, deltaPts, barrasLista, mediana, media, razao, ymdLocal, dataCurta, tagExemplo, janela, fatia, metaBloco, anel, graficoCard, subnavIg, horaColeta, nomePagina },
+    TIPS, ICO, VIEWS, GRAF, S, PRESENCA, datas, DIAS, HOJE, POSTS_BLOG,
+    dados: () => DADOS,
+    definirDados: (k, v) => { if (DADOS) DADOS[k] = v; },
+    real: (k) => REAL[k],
+    periodo: () => periodo,
+    listaPosts: () => LISTA_POSTS,
+    analiseIg: () => analiseIg(),
+    igDados: () => igDados(),
+    render, recarregar: () => carregar(), atualizarPresenca,
+    aoRenderizar: (f) => LIGADORES.push(f),
+    aoCarregar: (f) => APLICADORES.push(f),
+    redesenhar: () => { const y = window.scrollY; render(); window.scrollTo(0, y); },
+  };
+
   // ---------- início ----------
   try { const p = localStorage.getItem('painel_periodo'); if (p && PERIODOS.some(([k]) => k === p)) periodo = p; } catch (e) { /* sem armazenamento */ }
-  montarNav();
-  render();
-  carregar();
+  function iniciar() {
+    montarNav();
+    render();
+    carregar();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else setTimeout(iniciar, 0);
   window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
   let timer;
   window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => document.querySelectorAll('[data-graf]').forEach(desenharGrafico), 150); });

@@ -1,0 +1,249 @@
+// LinkedIn do painel /metricas. O LinkedIn não libera API para perfil pessoal, então os dados
+// entram pelos arquivos que o próprio LinkedIn exporta (Análises > Exportar, .xlsx ou .csv).
+// O navegador lê a planilha e manda as abas como linhas; aqui cada aba é interpretada pelo
+// conteúdo (cabeçalhos em português ou inglês) e somada ao histórico guardado no Netlify Blobs.
+// Importar o mesmo período de novo só atualiza os números: nada duplica.
+import { getStore } from '@netlify/blobs';
+
+const loja = () => getStore({ name: 'painel-linkedin', consistency: 'strong' });
+const VAZIO = () => ({ diario: {}, seguidores: {}, posts: {}, publico: null, periodos: [], manual: [], importacoes: [] });
+
+// ---------- texto, números e datas ----------
+export const norm = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const vazio = (c) => c === null || c === undefined || String(c).trim() === '';
+export function inteiro(v) {
+  if (typeof v === 'number') return Number.isFinite(v) ? Math.round(v) : null;
+  const s = String(v ?? '').replace(/[\s.,]/g, '').replace(/[^\d-]/g, '');
+  if (!s || s === '-') return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
+}
+export function fracao(v) {
+  if (typeof v === 'number') return v > 1 ? v / 100 : v;
+  const s = String(v ?? '').trim();
+  if (!s) return null;
+  const temPct = s.includes('%');
+  const n = Number(s.replace('%', '').replace(/\s/g, '').replace(',', '.'));
+  if (!Number.isFinite(n)) return null;
+  return temPct || n > 1 ? n / 100 : n;
+}
+const ymd = (a, m, d) => `${a}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+const dataValida = (a, m, d) => a >= 2003 && a <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31;
+// número de série do Excel (dias desde 30/12/1899)
+function deSerie(n) {
+  if (!(n > 30000 && n < 80000)) return '';
+  const d = new Date(Date.UTC(1899, 11, 30) + Math.round(n) * 864e5);
+  return d.toISOString().slice(0, 10);
+}
+// ordem dia/mês do arquivo: decide pelos próprios valores; empate vai pelo idioma dos cabeçalhos
+export function ordemDatas(textos, emPortugues) {
+  let dm = false, md = false;
+  for (const t of textos) {
+    const m = String(t).match(/^\s*(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})/);
+    if (!m) continue;
+    if (Number(m[1]) > 12) dm = true;
+    if (Number(m[2]) > 12) md = true;
+  }
+  if (dm && !md) return 'dm';
+  if (md && !dm) return 'md';
+  return emPortugues ? 'dm' : 'md';
+}
+export function lerData(v, ordem) {
+  if (typeof v === 'number') return deSerie(v);
+  const s = String(v ?? '').trim();
+  if (!s) return '';
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return dataValida(+m[1], +m[2], +m[3]) ? ymd(+m[1], +m[2], +m[3]) : '';
+  m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})/);
+  if (m) {
+    let a = +m[3]; if (a < 100) a += 2000;
+    const [d, mes] = ordem === 'dm' ? [+m[1], +m[2]] : [+m[2], +m[1]];
+    return dataValida(a, mes, d) ? ymd(a, mes, d) : '';
+  }
+  if (/^\d{5}(\.\d+)?$/.test(s)) return deSerie(Number(s));
+  const t = Date.parse(s);
+  return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : '';
+}
+
+// ---------- reconhecimento das colunas ----------
+const COL = {
+  data: (h) => /^(date|data|dia|day)$/.test(h),
+  publicado: (h) => /publish|publica|post date|data da pub|data de pub/.test(h),
+  url: (h) => /url|link/.test(h),
+  impressoes: (h) => /impress/.test(h),
+  engajamentos: (h) => /engaj|engag/.test(h),
+  novosSeg: (h) => /novos seguidores|new followers|seguidores novos/.test(h),
+  alcance: (h) => /members reached|membros alcan|alcance|reach/.test(h),
+  valor: (h) => /^(value|valor)$/.test(h),
+  pct: (h) => /percent|porcent|%/.test(h),
+};
+const PORTUGUES = /impressoes|engajamentos|seguidores|publicacao|dados demograficos|desempenho|membros/;
+const CATEGORIAS = [
+  ['cargos', /job title|cargo/], ['setores', /industr|setor/], ['senioridade', /seniori|nivel de experiencia/],
+  ['porte', /company size|tamanho da empresa|porte/], ['localizacao', /location|localiza|local/], ['empresas', /^compan|^empresa/],
+];
+const categoria = (t) => { const h = norm(t); const c = CATEGORIAS.find(([, re]) => re.test(h)); return c ? c[0] : h.slice(0, 40); };
+
+export function interpretar(abas) {
+  const r = { diario: {}, seguidores: {}, posts: {}, publico: {}, periodo: null, reconhecido: [] };
+  for (const [nomeAba, linhasBrutas] of Object.entries(abas || {})) {
+    const linhas = (Array.isArray(linhasBrutas) ? linhasBrutas : []).slice(0, 3000).map((l) => (Array.isArray(l) ? l.slice(0, 40) : []));
+    const textos = linhas.flat().filter((c) => typeof c === 'string');
+    const emPt = PORTUGUES.test(norm(textos.slice(0, 200).join(' ')));
+    const ordem = ordemDatas(textos, emPt);
+    let usada = false;
+
+    for (let k = 0; k < linhas.length; k++) {
+      const cab = linhas[k].map(norm);
+      const achar = (f, desde = 0) => cab.findIndex((h, idx) => idx >= desde && h && f(h));
+
+      // total de seguidores: "Total followers on 12/15/2025: | 1.234"
+      cab.forEach((h, idx) => {
+        if (!/total (de )?seguidores|total followers|seguidores no total/.test(h)) return;
+        const num = linhas[k].slice(idx + 1).map(inteiro).find((v) => v !== null);
+        if (num === undefined || num === null) return;
+        const dt = lerData((String(linhas[k][idx]).match(/(\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|\d{4}-\d{2}-\d{2})/) || [])[1] || '', ordem) || new Date().toISOString().slice(0, 10);
+        r.seguidores[dt] = num; usada = true;
+      });
+
+      // desempenho geral do período: "Overall Performance | 11/16/2025 - 12/15/2025", "Impressions | 1234"
+      if (/overall performance|desempenho geral|desempenho total/.test(cab[0] || '') && linhas[k][1]) {
+        const partes = String(linhas[k][1]).split(/\s+[-–]\s+|\s+a\s+|\s+to\s+/);
+        const ini = lerData(partes[0], ordem), fim = lerData(partes[1], ordem);
+        if (ini && fim) { r.periodo = { ini, fim }; usada = true; }
+      }
+      if (r.periodo && cab.length >= 2 && cab[0] && inteiro(linhas[k][1]) !== null && !linhas[k].slice(2).some((c) => !vazio(c))) {
+        if (COL.impressoes(cab[0])) r.periodo.impressoes = inteiro(linhas[k][1]);
+        else if (COL.alcance(cab[0])) r.periodo.alcance = inteiro(linhas[k][1]);
+      }
+
+      // série diária: Data | Impressões | Engajamentos  ou  Data | Novos seguidores
+      const iData = achar(COL.data);
+      const iUrl = achar(COL.url);
+      if (iData >= 0 && iUrl < 0) {
+        const cols = {};
+        for (const kk of ['impressoes', 'engajamentos', 'novosSeg']) { const idx = achar(COL[kk]); if (idx >= 0) cols[kk] = idx; }
+        if (Object.keys(cols).length) {
+          for (let j = k + 1; j < linhas.length; j++) {
+            const dt = lerData(linhas[j][iData], ordem);
+            if (!dt) { if (vazio(linhas[j][iData])) break; continue; }
+            const dia = r.diario[dt] || (r.diario[dt] = {});
+            for (const [kk, idx] of Object.entries(cols)) { const v = inteiro(linhas[j][idx]); if (v !== null) dia[kk] = v; }
+          }
+          usada = true;
+          continue;
+        }
+      }
+
+      // publicações: URL | Data de publicação | Engajamentos (às vezes duas tabelas lado a lado)
+      if (iUrl >= 0 && achar(COL.publicado) >= 0) {
+        let inicio = 0;
+        while (true) {
+          const u = achar(COL.url, inicio);
+          if (u < 0) break;
+          const p = achar(COL.publicado, u + 1);
+          const metricaIdx = [p + 1, p + 2, u + 1, u + 2].find((idx) => idx > u && cab[idx] && (COL.impressoes(cab[idx]) || COL.engajamentos(cab[idx])));
+          if (p < 0 || metricaIdx === undefined) { inicio = u + 1; continue; }
+          const campo = COL.impressoes(cab[metricaIdx]) ? 'impressoes' : 'engajamentos';
+          for (let j = k + 1; j < linhas.length; j++) {
+            const url = String(linhas[j][u] ?? '').trim();
+            if (!/^https?:\/\//i.test(url)) { if (!url) break; continue; }
+            const chave = url.split('?')[0].replace(/\/$/, '');
+            const post = r.posts[chave] || (r.posts[chave] = { url: chave });
+            const dt = lerData(linhas[j][p], ordem);
+            if (dt) post.data = dt;
+            const v = inteiro(linhas[j][metricaIdx]);
+            if (v !== null) post[campo] = v;
+          }
+          usada = true;
+          inicio = metricaIdx + 1;
+        }
+        continue;
+      }
+
+      // público: Categoria | Valor | Porcentagem
+      const iValor = achar(COL.valor), iPct = achar(COL.pct);
+      if (iValor >= 0 && iPct >= 0) {
+        let cat = '';
+        for (let j = k + 1; j < linhas.length; j++) {
+          const l = linhas[j];
+          if (l.every(vazio)) break;
+          if (!vazio(l[0]) && iValor > 0) cat = categoria(l[0]);
+          const nome = String(l[iValor] ?? '').trim();
+          const f = fracao(l[iPct]);
+          if (!nome || f === null || !cat) continue;
+          (r.publico[cat] = r.publico[cat] || []).push([nome.slice(0, 80), Math.round(f * 1000) / 10]);
+        }
+        usada = true;
+      }
+    }
+    if (usada) r.reconhecido.push(nomeAba);
+  }
+  return r;
+}
+
+// ---------- gravação ----------
+async function ler() { return { ...VAZIO(), ...((await loja().get('dados', { type: 'json' })) || {}) }; }
+const gravar = (d) => loja().setJSON('dados', d);
+
+export async function importar({ arquivo, abas }) {
+  const r = interpretar(abas);
+  const nDias = Object.keys(r.diario).length, nPosts = Object.keys(r.posts).length, nSeg = Object.keys(r.seguidores).length, nPub = Object.keys(r.publico).length;
+  if (!nDias && !nPosts && !nSeg && !nPub && !r.periodo) throw new Error('Não reconheci dados do LinkedIn nesse arquivo. Use o arquivo exportado em Análises (publicações ou seguidores), sem editar.');
+  const d = await ler();
+  for (const [dt, v] of Object.entries(r.diario)) d.diario[dt] = { ...(d.diario[dt] || {}), ...v };
+  Object.assign(d.seguidores, r.seguidores);
+  for (const [url, p] of Object.entries(r.posts)) d.posts[url] = { ...(d.posts[url] || {}), ...p };
+  if (nPub) d.publico = { em: new Date().toISOString().slice(0, 10), cats: r.publico };
+  if (r.periodo && r.periodo.ini) {
+    d.periodos = d.periodos.filter((x) => !(x.ini === r.periodo.ini && x.fim === r.periodo.fim));
+    d.periodos.unshift(r.periodo);
+    d.periodos = d.periodos.slice(0, 60);
+  }
+  const datas = Object.keys(r.diario).sort();
+  const resumo = { em: Date.now(), arquivo: String(arquivo || 'arquivo').slice(0, 120), dias: nDias, posts: nPosts, seguidores: nSeg, publico: nPub, de: datas[0] || '', ate: datas[datas.length - 1] || '', abas: r.reconhecido };
+  d.importacoes = [resumo, ...d.importacoes].slice(0, 40);
+  await gravar(d);
+  return resumo;
+}
+
+export async function registrarManual(m) {
+  const data = /^\d{4}-\d{2}-\d{2}$/.test(String(m.data || '')) ? m.data : new Date().toISOString().slice(0, 10);
+  const item = { data };
+  for (const k of ['seguidores', 'newsletter', 'visitasPerfil', 'aparicoesBusca']) { const v = inteiro(m[k]); if (v !== null) item[k] = v; }
+  if (Object.keys(item).length < 2) throw new Error('Preencha pelo menos um número');
+  const d = await ler();
+  d.manual = [item, ...d.manual.filter((x) => x.data !== data)].sort((a, b) => b.data.localeCompare(a.data)).slice(0, 200);
+  if (item.seguidores !== undefined) d.seguidores[data] = item.seguidores;
+  await gravar(d);
+}
+
+export async function apagarManual(data) {
+  const d = await ler();
+  d.manual = d.manual.filter((x) => x.data !== data);
+  await gravar(d);
+}
+
+export async function limpar() { await loja().delete('dados'); }
+
+// ---------- leitura para o painel ----------
+export async function dadosLinkedin(diasSerie = 200) {
+  const d = await ler();
+  const hoje = new Date(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date()) + 'T00:00:00Z');
+  const dias = Array.from({ length: diasSerie }, (_, k) => new Date(hoje.getTime() - (diasSerie - 1 - k) * 864e5).toISOString().slice(0, 10));
+  const serie = (k) => dias.map((dt) => (d.diario[dt] && d.diario[dt][k]) || 0);
+  const segDatas = Object.keys(d.seguidores).sort();
+  const temDados = Boolean(Object.keys(d.diario).length || Object.keys(d.posts).length || segDatas.length || d.manual.length || d.publico);
+  const diasCom = Object.keys(d.diario).sort();
+  return {
+    temDados,
+    serie: { impressoes: serie('impressoes'), engajamentos: serie('engajamentos'), novosSeg: serie('novosSeg') },
+    diarioDe: diasCom[0] || '', diarioAte: diasCom[diasCom.length - 1] || '',
+    seguidores: segDatas.map((dt) => [dt, d.seguidores[dt]]),
+    posts: Object.values(d.posts).sort((a, b) => String(b.data || '').localeCompare(String(a.data || ''))).slice(0, 400),
+    publico: d.publico,
+    periodos: d.periodos,
+    manual: d.manual,
+    importacoes: d.importacoes.slice(0, 15),
+  };
+}

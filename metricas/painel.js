@@ -1679,13 +1679,18 @@
   };
 
   // ---------- navegação ----------
+  // menu lateral: Visão geral no topo e a lista com o CRM junto das outras áreas
+  function montarMenu() {
+    const ORDEM = ['crm', 'site', 'seo', 'blog', 'instagram', 'linkedin', 'presenca'];
+    const lista = [...ORDEM.filter((k) => VIEWS[k]), ...Object.keys(VIEWS).filter((k) => k !== 'geral' && !ORDEM.includes(k))].filter((k) => !VIEWS[k].oculto);
+    const item = (k) => `<a class="nav-i" href="#/${k}" data-v="${k}">${ico(VIEWS[k].ico)}${VIEWS[k].nome}${k === 'crm' ? '<em class="nav-bolha" id="nav-crm-bolha" hidden></em>' : ''}</a>`;
+    $('#nav').innerHTML = `${item('geral')}<div class="side-sec nav-sec">Métricas</div>${lista.map(item).join('')}`;
+    const k = viewAtual();
+    const pai = VIEWS[k].pai || (k.startsWith('instagram-') ? 'instagram' : k);
+    document.querySelectorAll('#nav .nav-i').forEach((a) => a.classList.toggle('is-on', a.dataset.v === pai));
+  }
   function montarNav() {
-    // menu em grupos: o CRM fica num bloco próprio, separado das métricas
-    const GRUPOS = [[null, ['geral']], ['Comercial', ['crm']], ['Métricas', ['site', 'seo', 'blog', 'instagram', 'linkedin', 'presenca']]];
-    const usadas = GRUPOS.flatMap((g) => g[1]);
-    GRUPOS[2][1].push(...Object.keys(VIEWS).filter((k) => !usadas.includes(k) && !VIEWS[k].oculto));
-    const item = (k) => `<a class="nav-i ${k === 'crm' ? 'nav-crm' : ''}" href="#/${k}" data-v="${k}">${ico(VIEWS[k].ico)}${VIEWS[k].nome}${k === 'crm' ? '<em class="nav-bolha" id="nav-crm-bolha" hidden></em>' : ''}</a>`;
-    $('#nav').innerHTML = GRUPOS.map(([titulo, ks]) => { const vis = ks.filter((k) => VIEWS[k] && !VIEWS[k].oculto); return vis.length ? `${titulo ? `<div class="side-sec nav-sec">${titulo}</div>` : ''}${vis.map(item).join('')}` : ''; }).join('');
+    montarMenu();
     document.querySelectorAll('[data-ico]').forEach((el) => { el.innerHTML = ICO[el.dataset.ico] || ''; });
     $('#periodo').innerHTML = PERIODOS.map(([k, t]) => `<button type="button" role="tab" data-p="${k}" aria-selected="${k === periodo}">${t}</button>`).join('');
     $('#periodo').addEventListener('click', (e) => {
@@ -2051,7 +2056,12 @@
     render();
     carregar();
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else setTimeout(iniciar, 0);
+  // Os módulos (crm.js, linkedin.js, extras.js) rodam depois deste arquivo. DOMContentLoaded só dispara
+  // depois de todos os scripts "defer"; se algum chegar atrasado, o menu e a tela são refeitos no load.
+  let iniciado = false;
+  function iniciarUmaVez() { if (iniciado) return; iniciado = true; iniciar(); }
+  if (document.readyState === 'complete') iniciarUmaVez(); else document.addEventListener('DOMContentLoaded', iniciarUmaVez);
+  window.addEventListener('load', () => { const faltando = Object.keys(VIEWS).some((k) => !VIEWS[k].oculto && !document.querySelector(`#nav [data-v="${k}"]`)); if (faltando) { montarMenu(); render(); } });
   window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
   let timer;
   window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => document.querySelectorAll('[data-graf]').forEach(desenharGrafico), 150); });

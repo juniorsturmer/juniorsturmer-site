@@ -1706,8 +1706,10 @@
     const k = (location.hash || '').replace('#/', '');
     return VIEWS[k] ? k : 'geral';
   }
+  let viewRenderizada = '';
   function render() {
     const k = viewAtual();
+    viewRenderizada = k;
     const v = VIEWS[k];
     const pai = v.pai || (k.startsWith('instagram-') ? 'instagram' : k);
     document.querySelectorAll('#nav .nav-i').forEach((a) => a.classList.toggle('is-on', a.dataset.v === pai));
@@ -2056,12 +2058,12 @@
     render();
     carregar();
   }
-  // Os módulos (crm.js, linkedin.js, extras.js) rodam depois deste arquivo. DOMContentLoaded só dispara
+  // Os módulos (crm.js, linkedin.js, newsletter.js, extras.js) rodam depois deste arquivo. DOMContentLoaded só dispara
   // depois de todos os scripts "defer"; se algum chegar atrasado, o menu e a tela são refeitos no load.
   let iniciado = false;
   function iniciarUmaVez() { if (iniciado) return; iniciado = true; iniciar(); }
   if (document.readyState === 'complete') iniciarUmaVez(); else document.addEventListener('DOMContentLoaded', iniciarUmaVez);
-  window.addEventListener('load', () => { const faltando = Object.keys(VIEWS).some((k) => !VIEWS[k].oculto && !document.querySelector(`#nav [data-v="${k}"]`)); if (faltando) { montarMenu(); render(); } });
+  window.addEventListener('load', () => { const faltando = Object.keys(VIEWS).some((k) => !VIEWS[k].oculto && !document.querySelector(`#nav [data-v="${k}"]`)); const alvo = (location.hash || '').replace('#/', ''); if (faltando || (alvo && VIEWS[alvo] && viewRenderizada !== alvo)) { montarMenu(); render(); } });
   window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
   let timer;
   window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => document.querySelectorAll('[data-graf]').forEach(desenharGrafico), 150); });

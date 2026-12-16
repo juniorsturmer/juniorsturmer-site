@@ -669,3 +669,38 @@ small.crm-prazo { display: block; white-space: normal; }
 .ln-imps .r { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .ln-apagar { font-size: 12px; color: var(--down); }
 .ln-apagar[data-certeza="1"] { font-weight: 700; }
+
+/* v12: LinkedIn > Newsletter (prints lidos e cruzamento com o perfil) */
+.nl-graf { width: 100%; height: auto; display: block; }
+.nl-up { color: var(--up); font-weight: 700; }
+.nl-dn { color: var(--down); font-weight: 700; }
+.nl-cruz { display: flex; flex-direction: column; }
+.nl-cruz-i { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 14px; align-items: start; padding: 12px 0; border-bottom: 1px solid var(--line-2); }
+.nl-cruz-i:last-child { border-bottom: 0; }
+.nl-cruz-i > b { font-size: 22px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+.nl-cruz-i strong { display: block; font-size: 13px; font-weight: 700; }
+.nl-cruz-i small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; line-height: 1.45; }
+.nl-lin { cursor: pointer; }
+.nl-lin:hover td, .nl-lin.aberto td { background: var(--soft); }
+.nl-det td { background: var(--soft); }
+.nl-det-g { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; padding: 6px 2px; }
+.nl-det-g .hbar b small { display: inline; font-weight: 400; }
+.nl-rev { border: 1.5px solid var(--ink); }
+.nl-mini { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.nl-mini img { height: 120px; width: auto; border: 1px solid var(--line); border-radius: 10px; display: block; }
+.nl-aviso { background: var(--warn-bg); border: 1px solid #ecd59c; border-radius: 12px; }
+.nl-campos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.nl-campos .inp { width: 100%; }
+.nl-ed-form td { padding: 6px 4px; }
+.nl-ed-form .inp { width: 100%; min-width: 74px; height: 32px; }
+.nl-ed-form td:first-child .inp { min-width: 220px; }
+.nl-ed-form td:nth-child(2) .inp { min-width: 132px; }
+.nl-ed-form .inp.n { text-align: right; }
+.nl-chk { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+.diag-tag.diag-repetir { background: var(--up-bg); border-color: #b9dcc3; }
+.diag-tag.diag-distribuir { background: #eef3fb; border-color: #c9d8ef; }
+.diag-tag.diag-ajustar { background: var(--warn-bg); border-color: #ecd59c; }
+.diag-tag.diag-revisar { background: #fbefec; border-color: #efcdc5; }
+@media (max-width: 900px) { .nl-det-g { grid-template-columns: 1fr; } .nl-cruz-i { grid-template-columns: 76px minmax(0, 1fr); } }
+.nl-det-g .hbar { grid-template-columns: 130px 1fr 96px; }
+.nl-det-g .hbar b { white-space: nowrap; }

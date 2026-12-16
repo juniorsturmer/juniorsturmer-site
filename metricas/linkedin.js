@@ -16,7 +16,7 @@
     ln_eng: ['Reações, comentários, compartilhamentos e cliques nas suas publicações.', 'Soma diária de engajamentos da planilha do LinkedIn.'],
     ln_taxa: ['De cada 100 vezes que apareceu, quantas geraram interação.', 'Engajamentos ÷ impressões × 100 no período.'],
     ln_seg: ['Seguidores ganhos no período.', 'Soma de "novos seguidores" da planilha de público. Ao lado, o total mais recente registrado.'],
-    ln_news: ['Inscritos na newsletter Além do Logo.', 'Número que você registra à mão (a exportação do LinkedIn não traz). A variação compara com o registro anterior.'],
+    ln_news: ['Inscritos na newsletter Além do Logo.', 'Número mais recente entre os prints da aba Newsletter e o registro rápido (a exportação do LinkedIn não traz). A variação compara com o registro de cerca de 30 dias antes.'],
     ln_perfil: ['Pessoas que viram o seu perfil.', 'Número registrado à mão, como aparece no painel do LinkedIn (últimos 90 dias).'],
     ln_posts: ['Suas publicações com mais resultado.', 'Lista de "principais publicações" das exportações. O LinkedIn manda até 50 por exportação, então posts fracos podem não aparecer. Taxa = engajamentos ÷ impressões.'],
     ln_dias: ['Em que dia da semana seus posts rendem mais.', 'Média de engajamentos por post, pelo dia da publicação. Só aparece com 2 posts ou mais no dia.'],
@@ -46,8 +46,12 @@
   const ultimo = (lista, k) => { const x = (lista || []).find((m) => m[k] !== undefined); return x ? { v: x[k], data: x.data } : null; };
   const anterior = (lista, k) => { const xs = (lista || []).filter((m) => m[k] !== undefined); return xs[1] ? xs[1][k] : null; };
 
+  // abas da área LinkedIn: perfil (exportações) e newsletter (prints)
+  const subnav = (ativo) => `<div class="subnav" role="tablist"><a href="#/linkedin" role="tab" aria-selected="${ativo === 'perfil'}">Perfil</a><a href="#/linkedin-newsletter" role="tab" aria-selected="${ativo === 'newsletter'}">Newsletter</a></div>`;
+
   // resumo para a Visão geral
   P.linkedin = {
+    subnav,
     temDados,
     resumo() { if (!temDados()) return null; const t = totais(); return { impr: t.impr, eng: t.eng, seg: t.seg }; },
     acoes() {
@@ -98,7 +102,7 @@
         <li><b>Publicações:</b> no LinkedIn, abra seu perfil, clique em <b>Análises</b> (ou "Ver todas as análises") e depois em <b>Impressões de publicações</b>. Escolha o período (dá para pegar até 365 dias de uma vez) e clique em <b>Exportar</b>. O arquivo traz impressões e engajamentos por dia, o desempenho geral e as principais publicações.</li>
         <li><b>Seguidores e público:</b> em Análises, clique em <b>Seguidores</b>, escolha o período e clique em <b>Exportar</b>. Traz o total, os novos seguidores por dia e quem te segue.</li>
         <li>Suba os dois arquivos aqui, do jeito que vieram. Pode subir vários de uma vez e de meses diferentes. Para manter em dia, exporte os últimos 7 dias toda semana ou os últimos 30 dias todo mês.</li>
-        <li>Newsletter e visitas ao perfil não vêm na exportação: anote no registro rápido ao lado quando olhar o LinkedIn.</li>
+        <li>A newsletter não vem na exportação: os números dela entram por prints na aba <a class="lnk" href="#/linkedin-newsletter">Newsletter</a>. Visitas ao perfil vão no registro rápido ao lado.</li>
       </ol></details>`;
   }
 
@@ -149,8 +153,8 @@
       else if (t.impr.atual < t.impr.ant * 0.8) out.push(['alerta', `Alcance caindo: ${n(((t.impr.ant - t.impr.atual) / t.impr.ant) * 100, 0)}% menos impressões que no período anterior`, '']);
       if (txA && tx < txA * 0.8) out.push(['alerta', `A taxa de engajamento caiu de ${pct(txA)} para ${pct(tx)}: os posts estão aparecendo, mas puxando menos conversa`, '']);
     }
-    const semNews = !ultimo(ln.manual, 'newsletter');
-    if (semNews) out.push(['info', 'Registre o número de inscritos da newsletter para acompanhar o crescimento semana a semana', '']);
+    const semNews = !(P.newsletter ? P.newsletter.inscritosAtual() : ultimo(ln.manual, 'newsletter'));
+    if (semNews) out.push(['info', 'Suba os prints da newsletter na aba Newsletter para acompanhar inscritos, edições e e-mail', '']);
     return out.length ? `<ul class="leit">${out.map(([c, t2, tip]) => `<li class="lo-${c}">${t2} ${tip}</li>`).join('')}</ul>` : '';
   }
 
@@ -161,13 +165,15 @@
       const t = totais();
       const tx = t.impr.atual ? (t.eng.atual / t.impr.atual) * 100 : 0, txA = t.impr.ant ? (t.eng.ant / t.impr.ant) * 100 : 0;
       const segTotal = (ln.seguidores || []).length ? ln.seguidores[ln.seguidores.length - 1] : null;
-      const news = ultimo(ln.manual, 'newsletter'), newsAnt = anterior(ln.manual, 'newsletter');
+      const ni = P.newsletter ? P.newsletter.inscritosAtual() : null;
+      const news = ni ? { v: ni.v, data: ni.data } : ultimo(ln.manual, 'newsletter');
+      const newsAnt = ni ? (ni.ant ? ni.ant.v : null) : anterior(ln.manual, 'newsletter');
       const perfil = ultimo(ln.manual, 'visitasPerfil'), perfilAnt = anterior(ln.manual, 'visitasPerfil');
       const ult = ln.importacoes && ln.importacoes[0];
       const diasImp = ult ? Math.floor((Date.now() - ult.em) / DIA) : null;
       const hoje = ymdLocal(new Date());
       const vazio = !temDados();
-      return `
+      return `${subnav('perfil')}
       ${P.dados() ? '' : `<div class="callout" style="margin-bottom:16px">${tagExemplo} Sem conexão com o servidor (teste local). No painel publicado, a importação fica disponível aqui.</div>`}
       ${MSG ? `<div class="callout" style="margin-bottom:16px">${esc(MSG)}</div>` : ''}
       <div class="grid g-main">
@@ -199,7 +205,7 @@
         ${kpi({ ico: 'faisca', label: 'Engajamentos', tip: 'ln_eng', valor: n(t.eng.atual), delta: delta(t.eng.atual, t.eng.ant) })}
         ${kpi({ ico: 'grafico', label: 'Taxa de engajamento', tip: 'ln_taxa', valor: pct(tx), delta: t.impr.ant ? deltaPts(tx, txA) : '' })}
         ${kpi({ ico: 'pessoas', label: 'Novos seguidores', tip: 'ln_seg', valor: n(t.seg.atual), delta: delta(t.seg.atual, t.seg.ant), nota: segTotal ? `${n(segTotal[1])} no total em ${dataCurta(segTotal[0])}` : undefined })}
-        ${kpi({ ico: 'livro', label: 'Inscritos na newsletter', tip: 'ln_news', valor: news ? n(news.v) : '–', delta: news && newsAnt ? delta(news.v, newsAnt) : '', nota: news ? `registro de ${dataCurta(news.data)}` : 'registre no formulário acima' })}
+        ${kpi({ ico: 'livro', label: 'Inscritos na newsletter', tip: 'ln_news', valor: news ? n(news.v) : '–', delta: news && newsAnt ? delta(news.v, newsAnt) : '', nota: news ? `registro de ${dataCurta(news.data)}` : 'suba os prints na aba Newsletter' })}
         ${kpi({ ico: 'olho', label: 'Visitas ao perfil', tip: 'ln_perfil', valor: perfil ? n(perfil.v) : '–', delta: perfil && perfilAnt ? delta(perfil.v, perfilAnt) : '', nota: perfil ? `90 dias, registro de ${dataCurta(perfil.data)}` : 'registre no formulário acima' })}
       </div>
       <div class="grid g-main mt">

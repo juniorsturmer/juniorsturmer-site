@@ -4,6 +4,7 @@
 // conteúdo (cabeçalhos em português ou inglês) e somada ao histórico guardado no Netlify Blobs.
 // Importar o mesmo período de novo só atualiza os números: nada duplica.
 import { getStore } from '@netlify/blobs';
+import { dadosNewsletter } from './newsletter.mjs';
 
 const loja = () => getStore({ name: 'painel-linkedin', consistency: 'strong' });
 const VAZIO = () => ({ diario: {}, seguidores: {}, posts: {}, publico: null, periodos: [], manual: [], importacoes: [] });
@@ -289,6 +290,7 @@ export async function dadosLinkedin(diasSerie = 200) {
   const dias = Array.from({ length: diasSerie }, (_, k) => new Date(hoje.getTime() - (diasSerie - 1 - k) * 864e5).toISOString().slice(0, 10));
   const serie = (k) => dias.map((dt) => (d.diario[dt] && d.diario[dt][k]) || 0);
   const segDatas = Object.keys(d.seguidores).sort();
+  const newsletter = await dadosNewsletter();
   const temDados = Boolean(Object.keys(d.diario).length || Object.keys(d.posts).length || segDatas.length || d.manual.length || d.publico);
   const diasCom = Object.keys(d.diario).sort();
   return {
@@ -301,5 +303,6 @@ export async function dadosLinkedin(diasSerie = 200) {
     periodos: d.periodos,
     manual: d.manual,
     importacoes: d.importacoes.slice(0, 60),
+    newsletter,
   };
 }

@@ -86,7 +86,8 @@
       const xml = await ler(caminho);
       if (!xml) continue;
       const linhas = [];
-      const reLinha = /<row\b([^>]*)>([\s\S]*?)<\/row>/g;
+      // linha vazia vem como <row r="2"/>: sem tratar isso, a linha seguinte "subia" uma posição
+      const reLinha = /<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g;
       let ml;
       while ((ml = reLinha.exec(xml))) {
         const r = Number((ml[1].match(/\br="(\d+)"/) || [])[1]) || linhas.length + 1;
@@ -94,7 +95,7 @@
         const reCel = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
         let mc;
         let pos = 0;
-        while ((mc = reCel.exec(ml[2]))) {
+        while ((mc = reCel.exec(ml[2] || ''))) {
           const at = mc[1];
           const ref = (at.match(/\br="([A-Z]+)\d+"/) || [])[1];
           const col = ref ? coluna(ref) : pos;

@@ -34,7 +34,36 @@
 
   const L = () => (P.dados() && P.dados().linkedin) || null;
   const real = () => Boolean(P.dados());
-  const NL = () => (real() ? (L() && L().newsletter) || { temDados: false, panoramas: [], edicoes: [], publico: null, leituras: [] } : EXEMPLO());
+  // edições que vêm no relatório do perfil (publicações do tipo "Newsletter") entram sozinhas;
+  // se a mesma edição também foi lida por print (mesma data), os números do print valem e o relatório completa o resto
+  let cacheNL = null, cacheBase = null;
+  function edicoesDoRelatorio(ln) {
+    return ((ln && ln.posts) || []).filter((p) => /newsletter/i.test(p.tipo || '') && p.data).map((p) => {
+      const tags = (p.url.match(/juniorsturmer_([^/]*?)-(ugcPost|share|activity)/) || [])[1] || '';
+      return {
+        chave: `rel ${p.data}`, titulo: `Edição de ${dataCurta(p.data)}`, tags: tags.split('-').filter(Boolean).slice(0, 4).join(', '), url: p.url, data: p.data, fonte: 'relatório', historico: [], lidoEm: 0,
+        impressoes: p.impressoes, alcance: p.alcance, visualizacoes: p.visualizacoes, envios: p.enviosEmail, aberturaEmail: p.aberturaEmail, novosSeguidores: p.segGanhos, visitasPerfil: p.visitasPerfil,
+        reacoes: p.reacoes, comentarios: p.comentarios, compartilhamentos: p.compartilhamentos, salvos: p.salvos,
+      };
+    });
+  }
+  const limpo = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null));
+  function NL() {
+    if (!real()) return EXEMPLO();
+    const ln = L();
+    const base = (ln && ln.newsletter) || { temDados: false, panoramas: [], edicoes: [], publico: null, leituras: [] };
+    if (cacheBase === base && cacheNL) return cacheNL;
+    const eds = base.edicoes.map((e) => ({ ...e }));
+    edicoesDoRelatorio(ln).forEach((r) => {
+      const igual = eds.find((e) => e.data === r.data);
+      if (igual) { Object.entries(limpo(r)).forEach(([k, v]) => { if (igual[k] === undefined && !['chave', 'titulo', 'historico', 'lidoEm', 'fonte'].includes(k)) igual[k] = v; }); igual.url = igual.url || r.url; }
+      else eds.push(limpo(r));
+    });
+    eds.sort((a, b) => String(b.data || '').localeCompare(String(a.data || '')));
+    cacheBase = base;
+    cacheNL = { ...base, edicoes: eds, temDados: Boolean(base.temDados || eds.length) };
+    return cacheNL;
+  }
   const ymdDe = (ms) => ymdLocal(new Date(ms));
   const diasEntre = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / DIA);
   const somaInter = (x) => (x.reacoes !== undefined || x.comentarios !== undefined || x.compartilhamentos !== undefined || x.salvos !== undefined ? (x.reacoes || 0) + (x.comentarios || 0) + (x.compartilhamentos || 0) + (x.salvos || 0) : x.engajamentos);
@@ -91,10 +120,16 @@
   function perfilNoPeriodo(chave, de, ate) {
     const ln = L();
     if (!ln || !ln.diarioDe || !de || !ate) return null;
-    let v = 0, dias = 0;
-    P.datas.forEach((dt, k) => { const y = ymdLocal(dt); if (y >= de && y <= ate) { v += (P.S[chave] && P.S[chave][k]) || 0; if (y >= ln.diarioDe && y <= ln.diarioAte) dias++; } });
     const total = diasEntre(de, ate) + 1;
-    return { v, cobertura: total ? dias / total : 0 };
+    const cobertos = Math.max(0, diasEntre(de > ln.diarioDe ? de : ln.diarioDe, ate < ln.diarioAte ? ate : ln.diarioAte) + 1);
+    const c = ln.diarioCompleto;
+    const campo = { lnSeguidores: 'novosSeg', lnImpressoes: 'impressoes', lnEngajamentos: 'engajamentos' }[chave];
+    let v = 0;
+    if (c && c.de && c[campo]) {
+      // série completa das exportações (cobre períodos maiores que o gráfico do painel)
+      c[campo].forEach((x, k) => { const y = ymdLocal(new Date(new Date(c.de + 'T12:00:00').getTime() + k * DIA)); if (y >= de && y <= ate) v += x || 0; });
+    } else P.datas.forEach((dt, k) => { const y = ymdLocal(dt); if (y >= de && y <= ate) v += (P.S[chave] && P.S[chave][k]) || 0; });
+    return { v, cobertura: total ? Math.min(1, cobertos / total) : 0 };
   }
   function seguidoresPerfil() { const s = (L() && L().seguidores) || []; return s.length ? { v: s[s.length - 1][1], data: s[s.length - 1][0] } : null; }
 
@@ -207,7 +242,7 @@
     if (!A.eds.length) return '<div class="card-s">As edições aparecem quando você subir prints da análise de cada edição ou da lista de edições.</div>';
     const cel = (v, med, f) => { if (v === undefined || v === null) return '<td class="n">–</td>'; const cls = med && A.comparaveis ? (v >= med * 1.3 ? 'nl-up' : v <= med * 0.7 ? 'nl-dn' : '') : ''; return `<td class="n ${cls}">${f(v)}</td>`; };
     return `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Edição</th><th>Data</th><th class="n">Impressões</th><th class="n">Visualizações</th><th class="n">Leitura</th><th class="n">Abertura</th><th class="n">Interações por 100</th><th class="n">Novos inscritos</th><th class="n">Índice</th><th>O que fazer ${i('nl_diag')}</th></tr></thead><tbody>
-      ${A.eds.map((e) => `<tr class="nl-lin${ABERTA === e.chave ? ' aberto' : ''}" data-nl-ed="${esc(e.chave)}"><td><b>${esc(e.titulo || 'Sem título')}</b></td><td class="nw">${e.data ? dataCurta(e.data) : '–'}</td>${cel(e.impressoes, A.M.impressoes, n)}${cel(e.visualizacoes, A.M.visualizacoes, n)}${cel(e.ctr, A.M.ctr, (v) => pct(v * 100))}${cel(e.aberturaEmail, A.M.aberturaEmail, (v) => pct(v * 100))}${cel(e.interPorLeitor, A.M.interPorLeitor, (v) => n(v * 100, 1))}${cel(e.novosInscritos, A.M.novosInscritos, n)}<td class="n"><b>${e.indice === null ? '–' : e.indice}</b></td><td><span class="tag diag-tag diag-${e.diag[0]}">${e.diag[1]}</span></td></tr>
+      ${A.eds.map((e) => `<tr class="nl-lin${ABERTA === e.chave ? ' aberto' : ''}" data-nl-ed="${esc(e.chave)}"><td><b>${esc(e.titulo || 'Sem título')}</b>${e.fonte === 'relatório' ? `<small class="card-s" style="display:block">do relatório do perfil${e.tags ? ` · ${esc(e.tags)}` : ''}</small>` : ''}</td><td class="nw">${e.data ? dataCurta(e.data) : '–'}</td>${cel(e.impressoes, A.M.impressoes, n)}${cel(e.visualizacoes, A.M.visualizacoes, n)}${cel(e.ctr, A.M.ctr, (v) => pct(v * 100))}${cel(e.aberturaEmail, A.M.aberturaEmail, (v) => pct(v * 100))}${cel(e.interPorLeitor, A.M.interPorLeitor, (v) => n(v * 100, 1))}${cel(e.novosInscritos, A.M.novosInscritos, n)}<td class="n"><b>${e.indice === null ? '–' : e.indice}</b></td><td><span class="tag diag-tag diag-${e.diag[0]}">${e.diag[1]}</span></td></tr>
       ${ABERTA === e.chave ? `<tr class="nl-det"><td colspan="10">${detalheEdicao(e, A)}</td></tr>` : ''}`).join('')}
       </tbody></table></div>
       <div class="card-s" style="margin-top:8px">Leitura = visualizações ÷ impressões. Verde: 30% acima da mediana das edições; vermelho: 30% abaixo.${A.comparaveis ? '' : ' Índice e diagnóstico aparecem com 3 edições ou mais.'} Clique numa edição para ver o detalhe.</div>`;
@@ -217,7 +252,7 @@
     const hist = (e.historico || []).filter((x) => x.visualizacoes !== undefined);
     const dica = { repetir: 'Distribuiu bem e prendeu quem viu. Volte a esse tema com outro ângulo e use a edição como base de posts.', ajustar: 'Apareceu bastante, mas pouca gente abriu. O tema pode estar certo; o título e a capa não convenceram. Teste uma promessa mais concreta no título.', distribuir: 'Quem viu abriu, faltou chegar em mais gente. Divulgue de novo num post com um trecho forte e chame para a edição.', revisar: 'Abaixo da mediana nos dois eixos. Antes de repetir o tema, veja se ele resolve uma dor clara de quem decide.', recente: 'Ainda acumulando leitura. Leia de novo daqui a uma semana para comparar com as outras.', sem: 'Com 3 edições ou mais, com impressões ou e-mails no print, o diagnóstico aparece.' }[e.diag[0]];
     return `<div class="nl-det-g"><div>${linhas.map(([t, v, med, f]) => `<div class="hbar"><span>${t}</span>${med ? `<div class="bar"><span style="width:${clamp((v / (med * 2)) * 100, 2, 100)}%"></span></div>` : '<div></div>'}<b>${f(v)}${med ? ` <small class="card-s">${n(v / med, 1)}x</small>` : ''}</b></div>`).join('')}</div>
-      <div><div class="callout-s"><b>${e.diag[1]}.</b> ${dica}</div>${hist.length > 1 ? `<div class="bdet-t mt-s">Visualizações ao longo das leituras</div>${hist.map((x) => `<div class="lst-i"><small>${dataCurta(ymdDe(x.em))}</small><b>${n(x.visualizacoes)}</b></div>`).join('')}` : ''}${e.lidoEm ? `<div class="card-s mt-s">Números do print de ${dataCurta(ymdDe(e.lidoEm))}.</div>` : ''}</div></div>`;
+      <div><div class="callout-s"><b>${e.diag[1]}.</b> ${dica}</div>${hist.length > 1 ? `<div class="bdet-t mt-s">Visualizações ao longo das leituras</div>${hist.map((x) => `<div class="lst-i"><small>${dataCurta(ymdDe(x.em))}</small><b>${n(x.visualizacoes)}</b></div>`).join('')}` : ''}${e.lidoEm ? `<div class="card-s mt-s">Números do print de ${dataCurta(ymdDe(e.lidoEm))}.</div>` : e.fonte === 'relatório' ? '<div class="card-s mt-s">Números do relatório .xlsx do perfil. Para ter o título e os novos inscritos, mande o print da análise da edição.</div>' : ''}${e.url ? `<div class="mt-s"><a class="lnk" href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">Abrir no LinkedIn</a></div>` : ''}</div></div>`;
   }
 
   function leituras(A, ef) {

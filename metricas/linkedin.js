@@ -17,7 +17,7 @@
     ln_taxa: ['De cada 100 vezes que apareceu, quantas geraram interação.', 'Engajamentos ÷ impressões × 100 no período.'],
     ln_seg: ['Seguidores ganhos no período.', 'Soma de "novos seguidores" da planilha de público. Ao lado, o total mais recente registrado.'],
     ln_news: ['Inscritos na newsletter Além do Logo.', 'Número mais recente entre os prints da aba Newsletter e o registro rápido (a exportação do LinkedIn não traz). A variação compara com o registro de cerca de 30 dias antes.'],
-    ln_perfil: ['Pessoas que viram o seu perfil.', 'Número registrado à mão, como aparece no painel do LinkedIn (últimos 90 dias).'],
+    ln_perfil: ['Pessoas que viram o seu perfil.', 'O total de visitas ao perfil não vem no relatório do LinkedIn: o número dos últimos 90 dias entra pelo registro rápido. Sem ele, o painel mostra as visitas vindas das publicações do período, que o relatório traz post a post na aba "Publicações mais recentes".'],
     ln_posts: ['Suas publicações com mais resultado.', 'Lista de "principais publicações" das exportações. O LinkedIn manda até 50 por exportação, então posts fracos podem não aparecer. Taxa = engajamentos ÷ impressões.'],
     ln_dias: ['Em que dia da semana seus posts rendem mais.', 'Média de engajamentos por post, pelo dia da publicação. Só aparece com 2 posts ou mais no dia.'],
     ln_publico: ['Quem te segue no LinkedIn.', 'Principais cargos, setores, senioridade, porte de empresa e localização da última exportação de público. Mostra se você está falando com quem decide.'],
@@ -102,7 +102,7 @@
         <li><b>Publicações:</b> no LinkedIn, abra seu perfil, clique em <b>Análises</b> (ou "Ver todas as análises") e depois em <b>Impressões de publicações</b>. Escolha o período (dá para pegar até 365 dias de uma vez) e clique em <b>Exportar</b>. O arquivo traz impressões e engajamentos por dia, o desempenho geral e as principais publicações.</li>
         <li><b>Seguidores e público:</b> em Análises, clique em <b>Seguidores</b>, escolha o período e clique em <b>Exportar</b>. Traz o total, os novos seguidores por dia e quem te segue.</li>
         <li>Suba os dois arquivos aqui, do jeito que vieram. Pode subir vários de uma vez e de meses diferentes. Para manter em dia, exporte os últimos 7 dias toda semana ou os últimos 30 dias todo mês.</li>
-        <li>A newsletter não vem na exportação: os números dela entram por prints na aba <a class="lnk" href="#/linkedin-newsletter">Newsletter</a>. Visitas ao perfil vão no registro rápido ao lado.</li>
+        <li>As edições da newsletter que aparecem no relatório (tipo "Newsletter") vão sozinhas para a aba <a class="lnk" href="#/linkedin-newsletter">Newsletter</a>; inscritos e a visão geral entram por prints lá. O total de visitas ao perfil (90 dias) vai no registro rápido ao lado.</li>
       </ol></details>`;
   }
 
@@ -169,6 +169,10 @@
       const news = ni ? { v: ni.v, data: ni.data } : ultimo(ln.manual, 'newsletter');
       const newsAnt = ni ? (ni.ant ? ni.ant.v : null) : anterior(ln.manual, 'newsletter');
       const perfil = ultimo(ln.manual, 'visitasPerfil'), perfilAnt = anterior(ln.manual, 'visitasPerfil');
+      // sem registro à mão: visitas ao perfil vindas das publicações do período (coluna da lista "Publicações mais recentes")
+      const jP = janela(), iniP = ymdLocal(P.datas[jP.ini]);
+      const postsVis = (ln.posts || []).filter((p) => p.visitasPerfil !== undefined && p.data && p.data >= iniP);
+      const visPosts = postsVis.length ? postsVis.reduce((s2, p) => s2 + p.visitasPerfil, 0) : null;
       const ult = ln.importacoes && ln.importacoes[0];
       const diasImp = ult ? Math.floor((Date.now() - ult.em) / DIA) : null;
       const hoje = ymdLocal(new Date());
@@ -206,7 +210,8 @@
         ${kpi({ ico: 'grafico', label: 'Taxa de engajamento', tip: 'ln_taxa', valor: pct(tx), delta: t.impr.ant ? deltaPts(tx, txA) : '' })}
         ${kpi({ ico: 'pessoas', label: 'Novos seguidores', tip: 'ln_seg', valor: n(t.seg.atual), delta: delta(t.seg.atual, t.seg.ant), nota: segTotal ? `${n(segTotal[1])} no total em ${dataCurta(segTotal[0])}` : undefined })}
         ${kpi({ ico: 'livro', label: 'Inscritos na newsletter', tip: 'ln_news', valor: news ? n(news.v) : '–', delta: news && newsAnt ? delta(news.v, newsAnt) : '', nota: news ? `registro de ${dataCurta(news.data)}` : 'suba os prints na aba Newsletter' })}
-        ${kpi({ ico: 'olho', label: 'Visitas ao perfil', tip: 'ln_perfil', valor: perfil ? n(perfil.v) : '–', delta: perfil && perfilAnt ? delta(perfil.v, perfilAnt) : '', nota: perfil ? `90 dias, registro de ${dataCurta(perfil.data)}` : 'registre no formulário acima' })}
+        ${perfil ? kpi({ ico: 'olho', label: 'Visitas ao perfil', tip: 'ln_perfil', valor: n(perfil.v), delta: perfilAnt ? delta(perfil.v, perfilAnt) : '', nota: `90 dias, registro de ${dataCurta(perfil.data)}${visPosts !== null ? ` · ${n(visPosts)} vindas de posts no período` : ''}` })
+          : kpi({ ico: 'olho', label: 'Visitas ao perfil', tip: 'ln_perfil', valor: visPosts !== null ? n(visPosts) : '–', nota: visPosts !== null ? `vindas de ${postsVis.length} ${postsVis.length === 1 ? 'post' : 'posts'} do período (relatório)` : 'o relatório não trouxe; registre no formulário acima' })}
       </div>
       <div class="grid g-main mt">
         ${graficoCard('linkedin', ['lnImpressoes', 'lnEngajamentos', 'lnSeguidores'], 'Evolução', 'Diário, pelas exportações importadas')}

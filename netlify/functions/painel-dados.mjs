@@ -299,7 +299,7 @@ export default async (req) => {
     if (linkedin) conexoesAgora.linkedin = linkedin.temDados;
     return { ...base, conexoes: conexoesAgora, erros, instagram: ig || undefined, presenca: presenca || undefined, crm: crm || undefined, linkedin: linkedin || undefined, referenciasIg: referencias || undefined };
   };
-  if (emCache && Date.now() - emCache.em < CACHE_MS && url.searchParams.get('novo') !== '1') return json(await comInstagram(emCache.dados));
+  if (emCache && Date.now() - emCache.em < (emCache.comErro ? 60 * 1000 : CACHE_MS) && url.searchParams.get('novo') !== '1') return json(await comInstagram(emCache.dados));
 
   const P = periodos(periodo);
   const erros = {};
@@ -323,7 +323,7 @@ export default async (req) => {
 
   if (saida.blog && Object.keys(avisosBlog).length) saida.blog.avisos = avisosBlog;
   saida.demo = !saida.site;
-  if (!Object.keys(erros).length) cache.set(chaveCache, { em: Date.now(), dados: saida });
+  cache.set(chaveCache, { em: Date.now(), dados: saida, comErro: Object.keys(erros).length > 0 });
   return json(await comInstagram(saida));
 };
 

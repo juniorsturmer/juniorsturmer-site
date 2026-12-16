@@ -16,6 +16,15 @@ const CIRCULOS = ['', 'fora', 'proximo'];
 export const CANAIS = ['google', 'ia', 'instagram', 'linkedin', 'blog', 'indicacao', 'evento', 'truckpag', 'outro'];
 const STATUS_PROJETO = ['andamento', 'entregue', 'pausado'];
 const MOTIVOS = ['', 'preco', 'momento', 'escopo', 'concorrente', 'sem-resposta', 'sem-fit', 'outro'];
+const ORCAMENTOS = ['', 'sim', 'talvez', 'nao'];
+const DECISORES = ['', 'sim', 'nao'];
+const NECESSIDADES = ['', 'clara', 'vaga'];
+const URGENCIAS = ['', '30', '90', 'mais'];
+const DEPOIMENTOS = ['', 'pedido', 'recebido'];
+export const TIPOS_TAREFA = ['whatsapp', 'ligacao', 'email', 'reuniao', 'proposta', 'followup', 'outro'];
+const TIPOS_ATIVIDADE = ['nota', 'whatsapp', 'ligacao', 'email', 'reuniao'];
+const DE_CONTATO = ['whatsapp', 'ligacao', 'email', 'reuniao'];
+export const PROB_PADRAO = { novo: 5, conversa: 15, reuniao: 30, proposta: 50, negociacao: 70 };
 
 // ---------- classificação de "Como você me conheceu?" ----------
 const REGRAS_CANAL = [
@@ -61,15 +70,35 @@ const NOME_ETAPA = { novo: 'Novo', conversa: 'Em conversa', reuniao: 'Reunião',
 // ---------- leitura e gravação ----------
 async function lerTudo() {
   const [contatos, config] = await Promise.all([loja().get('contatos', { type: 'json' }), loja().get('config', { type: 'json' })]);
-  return { contatos: contatos || {}, config: { metaNorte: 2, ...(config || {}) } };
+  const cfg = { metaNorte: 2, metaFaturamento: 0, diasParado: 10, ...(config || {}) };
+  cfg.prob = { ...PROB_PADRAO, ...((config && config.prob) || {}) };
+  const lista = contatos || {};
+  for (const c of Object.values(lista)) normalizar(c);
+  return { contatos: lista, config: cfg };
 }
 const gravar = (contatos) => loja().setJSON('contatos', contatos);
 
 export async function dadosCrm() {
   const { contatos, config } = await lerTudo();
   const listaC = Object.values(contatos).sort((a, b) => (b.criadoTs || 0) - (a.criadoTs || 0));
-  return { contatos: listaC, config, etapas: ETAPAS, canais: CANAIS };
+  return { contatos: listaC, config, etapas: ETAPAS, canais: CANAIS, tiposTarefa: TIPOS_TAREFA };
 }
+
+// versões antigas guardavam um "próximo passo" solto: vira tarefa
+function normalizar(c) {
+  if (!Array.isArray(c.tarefas)) c.tarefas = [];
+  if (c.proximoPasso && !c.tarefas.length) c.tarefas.push({ id: novoId(), titulo: c.proximoPasso, tipo: 'followup', data: c.proximoData || '', feita: false });
+  delete c.proximoPasso; delete c.proximoData;
+  if (!Array.isArray(c.notas)) c.notas = [];
+  if (!Array.isArray(c.tags)) c.tags = [];
+  return c;
+}
+const somaDias = (n) => { const d = new Date(`${hojeSP()}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const tarefa = (titulo, tipo, dias) => ({ id: novoId(), titulo, tipo, data: somaDias(dias), feita: false, auto: true });
+function limparTarefa(t) {
+  return { id: txt(t.id, 30) || novoId(), titulo: txt(t.titulo, 160), tipo: umDe(t.tipo, TIPOS_TAREFA, 'followup'), data: dataOk(t.data), feita: Boolean(t.feita), feitaEm: t.feita ? Number(t.feitaEm) || Date.now() : undefined, auto: t.auto ? true : undefined };
+}
+function marcarResposta(c, ts) { if (!c.primeiraResposta) c.primeiraResposta = ts || Date.now(); }
 
 // aplica os campos editáveis (o que não vier fica como estava)
 function aplicar(c, d) {
@@ -100,6 +129,30 @@ function aplicar(c, d) {
   set('proximoPasso', (v) => txt(v, 200));
   set('proximoData', dataOk);
   set('cliente', (v) => Boolean(v));
+  set('valorEstimado', valor);
+  set('validadeProposta', dataOk);
+  set('linkProposta', (v) => { const u = txt(v, 300); return /^https?:\/\//i.test(u) || !u ? u : `https://${u}`; });
+  set('previsaoFechamento', dataOk);
+  set('probabilidade', (v) => { if (v === '' || v === null) return null; const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : null; });
+  set('orcamento', (v) => umDe(v, ORCAMENTOS));
+  set('decisor', (v) => umDe(v, DECISORES));
+  set('necessidade', (v) => umDe(v, NECESSIDADES));
+  set('urgencia', (v) => umDe(v, URGENCIAS));
+  set('indicadoPor', (v) => txt(v, 120));
+  set('nps', (v) => { if (v === '' || v === null) return null; const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.max(0, Math.min(10, n)) : null; });
+  set('depoimento', (v) => umDe(v, DEPOIMENTOS));
+  set('depoimentoLink', (v) => txt(v, 300));
+  set('pediuIndicacao', dataOk);
+  set('tags', (v) => [...new Set((Array.isArray(v) ? v : String(v || '').split(',')).map((x) => txt(x, 30).toLowerCase()).filter(Boolean))].slice(0, 12));
+  if (d.tarefas !== undefined) {
+    const antes = Object.fromEntries((c.tarefas || []).map((t) => [t.id, t]));
+    c.tarefas = (Array.isArray(d.tarefas) ? d.tarefas : []).slice(0, 80).map((t) => {
+      const l = limparTarefa(t);
+      if (l.feita && antes[l.id] && antes[l.id].feitaEm) l.feitaEm = antes[l.id].feitaEm;
+      if (l.feita && !(antes[l.id] && antes[l.id].feita) && DE_CONTATO.includes(l.tipo)) marcarResposta(c);
+      return l;
+    }).filter((t) => t.titulo);
+  }
   set('criadoEm', (v) => dataOk(v) || c.criadoEm);
   if (d.projetos !== undefined) {
     c.projetos = (Array.isArray(d.projetos) ? d.projetos : []).slice(0, 50).map((p) => ({
@@ -128,12 +181,18 @@ function mudarEtapa(c, nova) {
     if (!c.dataFechamento) c.dataFechamento = hojeSP();
   }
   if (nova === 'proposta' && !c.dataProposta) c.dataProposta = hojeSP();
+  if (antes === 'novo' && nova !== 'perdido') marcarResposta(c);
   if (antes) (c.notas = c.notas || []).unshift({ ts: Date.now(), texto: `Etapa: ${NOME_ETAPA[antes] || antes} → ${NOME_ETAPA[nova]}`, auto: true });
+  // toda oportunidade aberta precisa de um próximo passo com data
+  const abertas = (c.tarefas || []).filter((t) => !t.feita);
+  const SUGESTAO = { conversa: ['Marcar a reunião de diagnóstico', 'whatsapp', 2], reuniao: ['Enviar a proposta', 'proposta', 3], proposta: ['Fazer follow-up da proposta', 'followup', 3], negociacao: ['Fechar os detalhes e enviar o contrato', 'followup', 2], fechado: ['Pedir depoimento e indicação', 'whatsapp', 30] };
+  if (nova === 'perdido') c.tarefas = (c.tarefas || []).map((t) => (t.feita ? t : { ...t, feita: true, feitaEm: Date.now(), cancelada: true }));
+  else if (SUGESTAO[nova] && (!abertas.length || nova === 'fechado')) { const [t, tp, d] = SUGESTAO[nova]; (c.tarefas = c.tarefas || []).push(tarefa(t, tp, d)); }
 }
 
 function novoContato(base) {
   const agora = Date.now();
-  return { id: novoId(), criadoEm: hojeSP(), criadoTs: agora, atualizadoTs: agora, entrada: 'manual', etapa: 'novo', etapaMax: 0, etapaEm: agora, servicos: [], projetos: [], notas: [], ...base };
+  return { id: novoId(), criadoEm: hojeSP(), criadoTs: agora, atualizadoTs: agora, entrada: 'manual', etapa: 'novo', etapaMax: 0, etapaEm: agora, servicos: [], projetos: [], notas: [], tarefas: [], tags: [], ...base };
 }
 
 export async function salvar(d) {
@@ -157,13 +216,15 @@ export async function remover(id) {
   await gravar(contatos);
 }
 
-export async function anotar(id, texto) {
+export async function anotar(id, texto, tipo) {
   const { contatos } = await lerTudo();
   const c = contatos[id];
   if (!c) throw new Error('Contato não encontrado');
   texto = txtLongo(texto, 2000);
-  if (!texto) throw new Error('Escreva a anotação');
-  (c.notas = c.notas || []).unshift({ ts: Date.now(), texto });
+  tipo = umDe(tipo, TIPOS_ATIVIDADE, 'nota');
+  if (!texto) throw new Error('Escreva o que aconteceu');
+  if (DE_CONTATO.includes(tipo)) { marcarResposta(c); c.ultimoContato = Date.now(); }
+  (c.notas = c.notas || []).unshift({ ts: Date.now(), texto, tipo });
   c.notas = c.notas.slice(0, 200);
   c.atualizadoTs = Date.now();
   await gravar(contatos);
@@ -177,10 +238,41 @@ export async function apagarNota(id, ts) {
   await gravar(contatos);
 }
 
+export async function acaoTarefa({ id, tarefa: t, acao }) {
+  const { contatos } = await lerTudo();
+  const c = contatos[id];
+  if (!c) throw new Error('Contato não encontrado');
+  normalizar(c);
+  if (acao === 'nova') {
+    const l = limparTarefa({ ...t, feita: false });
+    if (!l.titulo) throw new Error('Descreva a tarefa');
+    c.tarefas.push(l);
+  } else {
+    const x = c.tarefas.find((y) => y.id === (t && t.id));
+    if (!x) throw new Error('Tarefa não encontrada');
+    if (acao === 'feita') {
+      x.feita = !x.feita; x.feitaEm = x.feita ? Date.now() : undefined;
+      if (x.feita && DE_CONTATO.includes(x.tipo)) { marcarResposta(c); c.ultimoContato = Date.now(); c.notas.unshift({ ts: Date.now(), texto: `Feito: ${x.titulo}`, tipo: x.tipo }); }
+    } else if (acao === 'adiar') {
+      const d = new Date(`${x.data || hojeSP()}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + (Number(t.dias) || 1)); x.data = d.toISOString().slice(0, 10);
+    } else if (acao === 'apagar') c.tarefas = c.tarefas.filter((y) => y.id !== x.id);
+    else throw new Error('Ação inválida');
+  }
+  c.atualizadoTs = Date.now();
+  await gravar(contatos);
+}
+
 export async function salvarConfig(d) {
   const { config } = await lerTudo();
   const meta = Math.round(Number(d.metaNorte));
-  if (Number.isFinite(meta) && meta >= 0 && meta <= 100) config.metaNorte = meta;
+  if (d.metaNorte !== undefined && Number.isFinite(meta) && meta >= 0 && meta <= 100) config.metaNorte = meta;
+  if (d.metaFaturamento !== undefined) { const v = valor(d.metaFaturamento); config.metaFaturamento = v || 0; }
+  if (d.diasParado !== undefined) { const n = Math.round(Number(d.diasParado)); if (n >= 3 && n <= 60) config.diasParado = n; }
+  if (d.prob && typeof d.prob === 'object') {
+    config.prob = { ...PROB_PADRAO, ...(config.prob || {}) };
+    for (const k of Object.keys(PROB_PADRAO)) { const n = Math.round(Number(d.prob[k])); if (Number.isFinite(n) && n >= 0 && n <= 100) config.prob[k] = n; }
+  }
+  delete config.contatos;
   await loja().setJSON('config', config);
 }
 
@@ -242,6 +334,8 @@ async function registrarLinha(base, chave, entrada, ts) {
   c.paginaEntrada = extra.paginaEntrada || '';
   c.ultimoArtigo = extra.ultimoArtigo || null;
   c.origens = [chave];
+  c.indicadoPor = c.canal === 'indicacao' ? txt(c.comoConheceu, 120) : '';
+  if (entrada === 'formulario') c.tarefas = [{ id: novoId(), titulo: 'Responder o lead no WhatsApp', tipo: 'whatsapp', data: extra.criadoEm || hojeSP(), feita: false, auto: true }];
   if (!c.nome && !c.empresa && !c.email) return { vazio: true };
   contatos[c.id] = c;
   await gravar(contatos);

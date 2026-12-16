@@ -44,6 +44,7 @@
     mega: svg('<path d="M4 10v4h3l7 4V6L7 10z"/><path d="M17.5 9a4 4 0 0 1 0 6"/>'),
     check: svg('<path d="M5 12.5 10 17l9-10"/>'),
     lupa: svg('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/>'),
+    funil: svg('<path d="M3.5 5h17l-6.5 7.5V19l-4 1.5v-8z"/>'),
   };
   const ico = (k) => `<span class="ico">${ICO[k] || ''}</span>`;
   const badge = (k) => `<span class="badge-ico">${ICO[k] || ''}</span>`;
@@ -1445,11 +1446,15 @@
             <div class="norte-f"><span>${C ? `${n(C.norte)} no período escolhido` : ''}</span>${C ? delta(C.norte, C.norteAnt) : ''}</div>
             ${PP.crm && !PP.crm.real() ? `<div class="norte-f">${tagExemplo}</div>` : ''}
           </a>
-          <div class="grid g-kpi-4">
-            ${kpi({ ico: 'pessoas', label: 'Contatos novos', tip: 'crm_leads', valor: n(C ? C.leads : 0), delta: C ? delta(C.leads, C.leadsAnt) : '', nota: C ? `${n(C.fora)} de fora do círculo` : undefined })}
-            ${kpi({ ico: 'alvo', label: 'Leads pelo site', tip: 'site_leads', valor: n(l.atual), delta: delta(l.atual, l.ant), nota: v.atual ? `${pct((l.atual / v.atual) * 100)} das visitas` : undefined })}
-            ${kpi({ ico: 'envio', label: 'Propostas enviadas', tip: 'crm_propostas', valor: n(C ? C.props : 0), delta: C ? delta(C.props, C.propsAnt) : '', nota: C && C.propsValor ? brl(C.propsValor) : undefined })}
-            ${kpi({ ico: 'trofeu', label: 'Projetos fechados', tip: 'crm_fechados', valor: n(C ? C.fechados : 0), delta: C ? delta(C.fechadosValor, C.fechadosValorAnt) : '', nota: C && C.fechadosValor ? brl(C.fechadosValor) : C && C.abertos ? `${n(C.abertos)} em aberto` : undefined })}
+          <div class="card crm-resumo">${cardH('CRM', 'Resumo das oportunidades. Tudo de vendas fica no CRM.', 'crm_pipeline', 'funil', '<a class="btn dark" href="#/crm">Abrir o CRM</a>')}
+            ${C ? `<div class="crm-resumo-g">
+              <div><span>Pipeline aberto</span><b>${PP.crm.brlC(C.pipeline)}</b><small>${n(C.abertas)} ${C.abertas === 1 ? 'oportunidade' : 'oportunidades'}</small></div>
+              <div><span>Previsão ponderada</span><b>${PP.crm.brlC(C.ponderado)}</b><small>${PP.crm.brlC(C.previstoMes)} para este mês</small></div>
+              <div><span>Faturado no mês</span><b>${PP.crm.brlC(C.faturadoMes)}</b><small>${C.metaFat ? `${n(clamp((C.faturadoMes / C.metaFat) * 100, 0, 100), 0)}% da meta` : 'sem meta definida'}</small></div>
+              <div><span>Pede ação hoje</span><b>${n(C.atrasadas.length + C.hoje.length + C.semResposta.length)}</b><small>tarefas e leads sem resposta</small></div>
+              <div><span>Leads pelo site</span><b>${n(l.atual)}</b><small>${v.atual ? `${pct((l.atual / v.atual) * 100)} das visitas ` : ''}${delta(l.atual, l.ant)}</small></div>
+              <div><span>Contatos novos</span><b>${n(C.leads)}</b><small>${n(C.fora)} de fora do círculo</small></div>
+            </div>` : ''}
           </div>
         </div>
         <div class="sec-t"><b>2</b>Nome<span>quanto Junior Sturmer é procurado e citado</span></div>
@@ -1675,9 +1680,12 @@
 
   // ---------- navegação ----------
   function montarNav() {
-    const ORDEM = ['geral', 'crm', 'site', 'seo', 'blog', 'instagram', 'linkedin', 'presenca'];
-    const chaves = [...ORDEM.filter((k) => VIEWS[k]), ...Object.keys(VIEWS).filter((k) => !ORDEM.includes(k))];
-    $('#nav').innerHTML = chaves.filter((k) => !VIEWS[k].oculto).map((k) => `<a class="nav-i" href="#/${k}" data-v="${k}">${ico(VIEWS[k].ico)}${VIEWS[k].nome}</a>`).join('');
+    // menu em grupos: o CRM fica num bloco próprio, separado das métricas
+    const GRUPOS = [[null, ['geral']], ['Comercial', ['crm']], ['Métricas', ['site', 'seo', 'blog', 'instagram', 'linkedin', 'presenca']]];
+    const usadas = GRUPOS.flatMap((g) => g[1]);
+    GRUPOS[2][1].push(...Object.keys(VIEWS).filter((k) => !usadas.includes(k) && !VIEWS[k].oculto));
+    const item = (k) => `<a class="nav-i ${k === 'crm' ? 'nav-crm' : ''}" href="#/${k}" data-v="${k}">${ico(VIEWS[k].ico)}${VIEWS[k].nome}${k === 'crm' ? '<em class="nav-bolha" id="nav-crm-bolha" hidden></em>' : ''}</a>`;
+    $('#nav').innerHTML = GRUPOS.map(([titulo, ks]) => { const vis = ks.filter((k) => VIEWS[k] && !VIEWS[k].oculto); return vis.length ? `${titulo ? `<div class="side-sec nav-sec">${titulo}</div>` : ''}${vis.map(item).join('')}` : ''; }).join('');
     document.querySelectorAll('[data-ico]').forEach((el) => { el.innerHTML = ICO[el.dataset.ico] || ''; });
     $('#periodo').innerHTML = PERIODOS.map(([k, t]) => `<button type="button" role="tab" data-p="${k}" aria-selected="${k === periodo}">${t}</button>`).join('');
     $('#periodo').addEventListener('click', (e) => {
@@ -1708,6 +1716,8 @@
     ligarIg();
     ligarSeo();
     LIGADORES.forEach((f) => { try { f(k); } catch (e) { console.warn('[painel]', e); } });
+    const bolha = $('#nav-crm-bolha');
+    if (bolha && window.PAINEL.crm) { const r = window.PAINEL.crm.resumo(); const q = r.atrasadas.length + r.hoje.length + r.semResposta.length; bolha.hidden = !q; bolha.textContent = q; }
     const bd = $('#ig-desconectar');
     if (bd) bd.addEventListener('click', async () => {
       bd.disabled = true;

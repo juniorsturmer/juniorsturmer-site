@@ -183,28 +183,79 @@ export function interpretar(abas) {
 }
 
 // ---------- gravação ----------
+// Cada arquivo importado fica guardado à parte (imp/<id>) e o histórico em "dados" é refeito a partir deles.
+// Assim dá para apagar um relatório sem perder os outros. Os registros manuais ficam fora disso.
+// Importações feitas antes desta versão formam uma camada única ("legado").
 async function ler() { return { ...VAZIO(), ...((await loja().get('dados', { type: 'json' })) || {}) }; }
 const gravar = (d) => loja().setJSON('dados', d);
+const novoId = () => `i${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+
+function aplicarCamada(d, r) {
+  for (const [dt, v] of Object.entries(r.diario || {})) d.diario[dt] = { ...(d.diario[dt] || {}), ...v };
+  Object.assign(d.seguidores, r.seguidores || {});
+  for (const [url, p] of Object.entries(r.posts || {})) d.posts[url] = { ...(d.posts[url] || {}), ...p };
+  if (r.publico && Object.keys(r.publico).length) d.publico = { em: r.publicoEm || new Date().toISOString().slice(0, 10), cats: r.publico };
+  if (r.periodo && r.periodo.ini) { d.periodos = d.periodos.filter((x) => !(x.ini === r.periodo.ini && x.fim === r.periodo.fim)); d.periodos.unshift(r.periodo); }
+}
+
+// guarda o que já existia antes desta versão como uma camada, uma única vez
+async function garantirLegado(d) {
+  if (d.versao >= 2) return;
+  if (d.importacoes.length) {
+    await loja().setJSON('legado', { diario: d.diario, seguidores: d.seguidores, posts: d.posts, publico: d.publico ? d.publico.cats : null, publicoEm: d.publico ? d.publico.em : null, periodos: d.periodos });
+    d.importacoes = d.importacoes.map((x) => ({ ...x, id: x.id || 'legado', legado: true }));
+  }
+  d.versao = 2;
+}
+
+async function refazer(d) {
+  const novo = { ...VAZIO(), manual: d.manual, importacoes: d.importacoes, versao: 2 };
+  const legado = d.importacoes.some((x) => x.legado) ? await loja().get('legado', { type: 'json' }) : null;
+  if (legado) { aplicarCamada(novo, { ...legado, periodo: null }); (legado.periodos || []).forEach((pp) => aplicarCamada(novo, { periodo: pp })); }
+  const ordem = [...d.importacoes].filter((x) => !x.legado).sort((x, y) => x.em - y.em);
+  for (const imp of ordem) {
+    const r = await loja().get(`imp/${imp.id}`, { type: 'json' });
+    if (r) aplicarCamada(novo, r);
+  }
+  for (const m of [...d.manual].reverse()) if (m.seguidores !== undefined) novo.seguidores[m.data] = m.seguidores;
+  novo.periodos = novo.periodos.slice(0, 60);
+  return novo;
+}
 
 export async function importar({ arquivo, abas }) {
   const r = interpretar(abas);
   const nDias = Object.keys(r.diario).length, nPosts = Object.keys(r.posts).length, nSeg = Object.keys(r.seguidores).length, nPub = Object.keys(r.publico).length;
   if (!nDias && !nPosts && !nSeg && !nPub && !r.periodo) throw new Error('Não reconheci dados do LinkedIn nesse arquivo. Use o arquivo exportado em Análises (publicações ou seguidores), sem editar.');
   const d = await ler();
-  for (const [dt, v] of Object.entries(r.diario)) d.diario[dt] = { ...(d.diario[dt] || {}), ...v };
-  Object.assign(d.seguidores, r.seguidores);
-  for (const [url, p] of Object.entries(r.posts)) d.posts[url] = { ...(d.posts[url] || {}), ...p };
-  if (nPub) d.publico = { em: new Date().toISOString().slice(0, 10), cats: r.publico };
-  if (r.periodo && r.periodo.ini) {
-    d.periodos = d.periodos.filter((x) => !(x.ini === r.periodo.ini && x.fim === r.periodo.fim));
-    d.periodos.unshift(r.periodo);
-    d.periodos = d.periodos.slice(0, 60);
-  }
+  await garantirLegado(d);
+  const id = novoId();
   const datas = Object.keys(r.diario).sort();
-  const resumo = { em: Date.now(), arquivo: String(arquivo || 'arquivo').slice(0, 120), dias: nDias, posts: nPosts, seguidores: nSeg, publico: nPub, de: datas[0] || '', ate: datas[datas.length - 1] || '', abas: r.reconhecido };
-  d.importacoes = [resumo, ...d.importacoes].slice(0, 40);
-  await gravar(d);
+  const resumo = { id, em: Date.now(), arquivo: String(arquivo || 'arquivo').slice(0, 120), dias: nDias, posts: nPosts, seguidores: nSeg, publico: nPub, de: datas[0] || '', ate: datas[datas.length - 1] || '', abas: r.reconhecido };
+  await loja().setJSON(`imp/${id}`, { diario: r.diario, seguidores: r.seguidores, posts: r.posts, publico: nPub ? r.publico : null, publicoEm: new Date().toISOString().slice(0, 10), periodo: r.periodo });
+  d.importacoes = [resumo, ...d.importacoes].slice(0, 60);
+  await gravar(await refazer(d));
   return resumo;
+}
+
+// apaga um relatório importado e refaz o histórico com os que sobraram
+export async function apagarImportacao(id) {
+  const d = await ler();
+  await garantirLegado(d);
+  const alvo = d.importacoes.find((x) => x.id === id);
+  if (!alvo) throw new Error('Relatório não encontrado');
+  if (alvo.legado) { d.importacoes = d.importacoes.filter((x) => !x.legado); await loja().delete('legado'); }
+  else { d.importacoes = d.importacoes.filter((x) => x.id !== id); await loja().delete(`imp/${id}`); }
+  await gravar(await refazer(d));
+}
+
+// apaga todos os relatórios importados (os registros manuais continuam)
+export async function limparImportacoes() {
+  const d = await ler();
+  const ids = d.importacoes.map((x) => x.id).filter(Boolean);
+  await Promise.all([...ids.map((id) => loja().delete(`imp/${id}`)), loja().delete('legado')]);
+  d.importacoes = [];
+  d.versao = 2;
+  await gravar(await refazer(d));
 }
 
 export async function registrarManual(m) {
@@ -213,18 +264,23 @@ export async function registrarManual(m) {
   for (const k of ['seguidores', 'newsletter', 'visitasPerfil', 'aparicoesBusca']) { const v = inteiro(m[k]); if (v !== null) item[k] = v; }
   if (Object.keys(item).length < 2) throw new Error('Preencha pelo menos um número');
   const d = await ler();
+  await garantirLegado(d);
   d.manual = [item, ...d.manual.filter((x) => x.data !== data)].sort((a, b) => b.data.localeCompare(a.data)).slice(0, 200);
-  if (item.seguidores !== undefined) d.seguidores[data] = item.seguidores;
-  await gravar(d);
+  await gravar(await refazer(d));
 }
 
 export async function apagarManual(data) {
   const d = await ler();
+  await garantirLegado(d);
   d.manual = d.manual.filter((x) => x.data !== data);
-  await gravar(d);
+  await gravar(await refazer(d));
 }
 
-export async function limpar() { await loja().delete('dados'); }
+export async function limpar() {
+  const d = await ler();
+  const ids = d.importacoes.map((x) => x.id).filter(Boolean);
+  await Promise.all([...ids.map((id) => loja().delete(`imp/${id}`)), loja().delete('legado'), loja().delete('dados')]);
+}
 
 // ---------- leitura para o painel ----------
 export async function dadosLinkedin(diasSerie = 200) {
@@ -244,6 +300,6 @@ export async function dadosLinkedin(diasSerie = 200) {
     publico: d.publico,
     periodos: d.periodos,
     manual: d.manual,
-    importacoes: d.importacoes.slice(0, 15),
+    importacoes: d.importacoes.slice(0, 60),
   };
 }

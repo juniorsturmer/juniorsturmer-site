@@ -3,9 +3,11 @@
 // POST /api/painel/linkedin/manual   → { data, seguidores, newsletter, visitasPerfil, aparicoesBusca }
 // POST /api/painel/linkedin/apagar-manual → { data }
 // POST /api/painel/linkedin/limpar   → apaga todo o histórico do LinkedIn
+// POST /api/painel/linkedin/apagar-importacao → { id } apaga um relatório e refaz o histórico
+// POST /api/painel/linkedin/limpar-importacoes → apaga todos os relatórios (registros manuais ficam)
 // Todas devolvem os dados do LinkedIn atualizados.
 import { sessaoValida, CABECALHOS_PRIVADOS } from '../lib/sessao.mjs';
-import { importar, registrarManual, apagarManual, limpar, dadosLinkedin } from '../lib/linkedin.mjs';
+import { importar, registrarManual, apagarManual, limpar, limparImportacoes, apagarImportacao, dadosLinkedin } from '../lib/linkedin.mjs';
 
 const json = (dados, status = 200) => new Response(JSON.stringify(dados), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...CABECALHOS_PRIVADOS } });
 
@@ -23,6 +25,8 @@ export default async (req) => {
     else if (acao === 'manual') await registrarManual(corpo);
     else if (acao === 'apagar-manual') await apagarManual(String(corpo.data || ''));
     else if (acao === 'limpar') await limpar();
+    else if (acao === 'apagar-importacao') await apagarImportacao(String(corpo.id || ''));
+    else if (acao === 'limpar-importacoes') await limparImportacoes();
     else return json({ erro: 'não encontrado' }, 404);
     return json({ ok: true, ...extra, linkedin: await dadosLinkedin() });
   } catch (e) {
@@ -30,4 +34,4 @@ export default async (req) => {
   }
 };
 
-export const config = { path: ['/api/painel/linkedin/importar', '/api/painel/linkedin/manual', '/api/painel/linkedin/apagar-manual', '/api/painel/linkedin/limpar'] };
+export const config = { path: ['/api/painel/linkedin/importar', '/api/painel/linkedin/manual', '/api/painel/linkedin/apagar-manual', '/api/painel/linkedin/limpar', '/api/painel/linkedin/apagar-importacao', '/api/painel/linkedin/limpar-importacoes'] };

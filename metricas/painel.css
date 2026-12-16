@@ -606,7 +606,6 @@ body.sem-rolagem { overflow: hidden; }
 
 /* ---------- versão 11: CRM completo ---------- */
 .nav-sec { margin: 18px 12px 6px; }
-.nav-i.nav-crm:not(.is-on) { border: 1px solid var(--line); background: #fff; font-weight: 500; }
 .nav-i em.nav-bolha { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: var(--acc); color: var(--black); font-style: normal; font-size: 11px; font-weight: 700; display: inline-grid; place-items: center; border: 0; }
 .nav-i em.nav-bolha[hidden] { display: none; }
 .crm-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }

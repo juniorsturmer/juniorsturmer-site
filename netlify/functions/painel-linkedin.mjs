@@ -28,7 +28,7 @@ export default async (req) => {
     const extra = {};
     if (acao === 'ler-prints') {
       try { return json({ ok: true, leitura: await lerPrints(corpo) }); }
-      catch (e) { return json({ erro: String(e.message || e), codigo: e.codigo || '' }, e.codigo === 'sem_chave' ? 503 : 400); }
+      catch (e) { return json({ erro: String(e.message || e), codigo: e.codigo || '' }, e.codigo === 'sem_chave' ? 503 : e.codigo ? 502 : 400); }
     }
     if (acao === 'importar') extra.importacao = await importar(corpo);
     else if (acao === 'manual') await registrarManual(corpo);

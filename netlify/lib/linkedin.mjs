@@ -75,7 +75,20 @@ const COL = {
   engajamentos: (h) => /engaj|engag/.test(h),
   novosSeg: (h) => /novos seguidores|new followers|seguidores novos|seguidores ganhos|followers gained|ganho de seguidores|net followers|seguidores liquidos/.test(h),
   totalSeg: (h) => /^(total de seguidores|seguidores no total|total followers|seguidores|followers|total)$/.test(h),
-  alcance: (h) => /members reached|membros alcan|alcance|reach/.test(h),
+  alcance: (h) => /members reached|membros alcan|usuarios alcan|alcance|reach/.test(h),
+  // colunas extras da lista "Publicações mais recentes"
+  tipo: (h) => /^(tipo de publicacao|post type|tipo)$/.test(h),
+  visualizacoes: (h) => /^(visualizacoes|views|article views|visualizacoes do artigo)$/.test(h),
+  enviosEmail: (h) => /envios de e.?mails?|e.?mails? enviad|email sends/.test(h),
+  aberturaEmail: (h) => /taxa de abertura|open rate/.test(h),
+  segGanhos: (h) => /seguidores conquistados|seguidores ganhos|followers gained|new followers/.test(h),
+  visitasPerfil: (h) => /visualizacoes do perfil|visitas ao perfil|profile views/.test(h),
+  reacoes: (h) => /^(reacoes|reactions)$/.test(h),
+  comentarios: (h) => /^(comentarios|comments)$/.test(h),
+  compartilhamentos: (h) => /^(compartilhamentos|reposts|shares)$/.test(h),
+  salvos: (h) => /^(salvamentos|salvos|saves)$/.test(h),
+  enviosMsg: (h) => /^(envios|sends)$/.test(h),
+  cliques: (h) => /acessos a links|link clicks|cliques/.test(h),
   valor: (h) => /^(value|valor)$/.test(h),
   pct: (h) => /percent|porcent|%/.test(h),
 };
@@ -130,9 +143,12 @@ export function interpretar(abas) {
         const iTotal = achar(COL.totalSeg);
         if (Object.keys(cols).length || iTotal >= 0) {
           const totais = [];
+          let achou = false;
           for (let j = k + 1; j < linhas.length; j++) {
             const dt = lerData(linhas[j][iData], ordem);
-            if (!dt) { if (vazio(linhas[j][iData])) break; continue; }
+            // linha em branco logo depois do cabeçalho é normal na exportação; depois dos dados, encerra a tabela
+            if (!dt) { if (vazio(linhas[j][iData])) { if (achou || j > k + 3) break; continue; } continue; }
+            achou = true;
             const dia = r.diario[dt] || (r.diario[dt] = {});
             for (const [kk, idx] of Object.entries(cols)) { const v = inteiro(linhas[j][idx]); if (v !== null) dia[kk] = v; }
             if (iTotal >= 0) { const v = inteiro(linhas[j][iTotal]); if (v !== null) { r.seguidores[dt] = v; totais.push([dt, v]); } }
@@ -157,18 +173,38 @@ export function interpretar(abas) {
           const metricaIdx = [p + 1, p + 2, u + 1, u + 2].find((idx) => idx > u && cab[idx] && (COL.impressoes(cab[idx]) || COL.engajamentos(cab[idx])));
           if (p < 0 || metricaIdx === undefined) { inicio = u + 1; continue; }
           const campo = COL.impressoes(cab[metricaIdx]) ? 'impressoes' : 'engajamentos';
+          // a tabela vai até a próxima coluna de URL (duas tabelas lado a lado) ou até o fim
+          const proxUrl = achar(COL.url, u + 1);
+          const fimTabela = proxUrl > u ? proxUrl : cab.length;
+          const extras = {};
+          for (const kk of ['tipo', 'alcance', 'visualizacoes', 'enviosEmail', 'aberturaEmail', 'segGanhos', 'visitasPerfil', 'reacoes', 'comentarios', 'compartilhamentos', 'salvos', 'enviosMsg', 'cliques']) {
+            const idx = cab.findIndex((h, ix) => ix > p && ix < fimTabela && ix !== metricaIdx && h && COL[kk](h));
+            if (idx >= 0) extras[kk] = idx;
+          }
+          let achou = false;
           for (let j = k + 1; j < linhas.length; j++) {
             const url = String(linhas[j][u] ?? '').trim();
-            if (!/^https?:\/\//i.test(url)) { if (!url) break; continue; }
+            if (!/^https?:\/\//i.test(url)) { if (!url) { if (achou || j > k + 3) break; continue; } continue; }
+            achou = true;
             const chave = url.split('?')[0].replace(/\/$/, '');
             const post = r.posts[chave] || (r.posts[chave] = { url: chave });
             const dt = lerData(linhas[j][p], ordem);
             if (dt) post.data = dt;
             const v = inteiro(linhas[j][metricaIdx]);
             if (v !== null) post[campo] = v;
+            for (const [kk, idx] of Object.entries(extras)) {
+              const bruto = linhas[j][idx];
+              if (vazio(bruto)) continue;
+              if (kk === 'tipo') { post.tipo = String(bruto).trim().slice(0, 40); continue; }
+              if (kk === 'aberturaEmail') { const f = fracao(bruto); if (f !== null) post.aberturaEmail = f; continue; }
+              const x = inteiro(bruto);
+              if (x !== null) post[kk] = x;
+            }
+            // engajamentos da publicação quando a lista não traz o total: soma das interações
+            if (post.engajamentos === undefined && ['reacoes', 'comentarios', 'compartilhamentos'].some((kk) => post[kk] !== undefined)) post.engajamentos = (post.reacoes || 0) + (post.comentarios || 0) + (post.compartilhamentos || 0) + (post.salvos || 0) + (post.enviosMsg || 0) + (post.cliques || 0);
           }
           usada = true;
-          inicio = metricaIdx + 1;
+          inicio = fimTabela > metricaIdx ? fimTabela : metricaIdx + 1;
         }
         continue;
       }
@@ -305,7 +341,16 @@ export async function dadosLinkedin(diasSerie = 200) {
   const newsletter = await dadosNewsletter();
   const temDados = Boolean(Object.keys(d.diario).length || Object.keys(d.posts).length || segDatas.length || d.manual.length || d.publico);
   const diasCom = Object.keys(d.diario).sort();
+  // histórico diário inteiro (até 2 anos), para cruzar períodos longos como "últimos 365 dias" da newsletter
+  const completo = { de: diasCom.length ? diasCom[Math.max(0, diasCom.length - 730)] : '', impressoes: [], engajamentos: [], novosSeg: [] };
+  if (completo.de) {
+    for (let t = new Date(completo.de + 'T00:00:00Z'); t <= hoje; t = new Date(t.getTime() + 864e5)) {
+      const dia = d.diario[t.toISOString().slice(0, 10)] || {};
+      completo.impressoes.push(dia.impressoes || 0); completo.engajamentos.push(dia.engajamentos || 0); completo.novosSeg.push(dia.novosSeg || 0);
+    }
+  }
   return {
+    diarioCompleto: completo,
     temDados,
     serie: { impressoes: serie('impressoes'), engajamentos: serie('engajamentos'), novosSeg: serie('novosSeg') },
     diarioDe: diasCom[0] || '', diarioAte: diasCom[diasCom.length - 1] || '',

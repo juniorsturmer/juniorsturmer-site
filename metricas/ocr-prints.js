@@ -66,7 +66,12 @@
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
     ctx.filter = 'grayscale(1) contrast(1.15)';
     ctx.drawImage(bmp, 0, 0, c.width, c.height);
+    // cópia sem filtro, no tamanho original, para a segunda leitura dos números
+    const o = document.createElement('canvas');
+    o.width = bmp.width; o.height = bmp.height;
+    o.getContext('2d').drawImage(bmp, 0, 0);
     bmp.close && bmp.close();
+    c.original = o; c.escala = esc;
     return c;
   }
 
@@ -102,7 +107,8 @@
         const mil = prox && /^(mil|k)$/i.test(prox.t);
         // número seguido do rótulo na mesma linha: "498 inscritos"
         const resto = l.ws.slice(wi + (mil ? 2 : 1)).map((x) => x.t).join(' ');
-        if (/^(inscrit|assinant|subscriber)/i.test(norm(resto))) { achados.push({ campo: 'inscritos', valor: numero(w.t, mil), h: w.h, y: w.y0, x: w.x0, rotulo: resto, pct: false }); return; }
+        const caixa = { x0: w.x0, x1: (mil ? prox : w).x1, y0: w.y0, y1: w.y1 };
+        if (/^(inscrit|assinant|subscriber)/i.test(norm(resto))) { achados.push({ campo: 'inscritos', valor: numero(w.t, mil), mil, caixa: { ...caixa, x1: w.x1 }, h: w.h, y: w.y0, x: w.x0, rotulo: resto, pct: false }); return; }
         // rótulo logo abaixo do número, alinhado à esquerda dele e antes do próximo número da linha
         const limiteDir = (l.ws.slice(wi + 1).find((x) => RE_NUM.test(x.t) && x.x0 > w.x1 + w.h) || { x0: largura }).x0 - 4;
         const abaixo = linhas.slice(li + 1).find((x) => x.y0 > w.y1 - 2 && x.y0 < w.y1 + w.h * 2.6 && x.ws.some((y) => y.x0 >= w.x0 - w.h * 0.8 && y.x0 < limiteDir));
@@ -115,10 +121,37 @@
         if (!campo) return;
         const ehPct = /%$/.test(w.t);
         if (campo === 'aberturaEmail' ? (!ehPct && numero(w.t) > 100) : ehPct) return;
-        achados.push({ campo, valor: numero(w.t, mil), h: w.h, y: w.y0, x: w.x0, rotulo, pct: ehPct || campo === 'aberturaEmail' });
+        achados.push({ campo, valor: numero(w.t, mil), mil, caixa: { ...caixa, x1: w.x1 }, h: w.h, y: w.y0, x: w.x0, rotulo, pct: ehPct || campo === 'aberturaEmail' });
       });
     });
     return { achados, textoLinhas };
+  }
+
+  // segunda leitura só do número: recorte em 5 alturas pequenas, só dígitos, e vale o que aparecer mais
+  // (na leitura da página inteira o 7 em negrito às vezes sai como 1)
+  async function conferirNumero(w, ampliado, caixa) {
+    const canvas = ampliado.original || ampliado, e = ampliado.original ? ampliado.escala : 1;
+    const cx = { x0: caixa.x0 / e, x1: caixa.x1 / e, y0: caixa.y0 / e, y1: caixa.y1 / e };
+    const pad = Math.max(6, (cx.y1 - cx.y0) * 0.55);
+    const sx = Math.max(0, cx.x0 - pad), sy = Math.max(0, cx.y0 - pad);
+    const sw = Math.min(canvas.width - sx, cx.x1 - cx.x0 + pad * 2), sh = Math.min(canvas.height - sy, cx.y1 - cx.y0 + pad * 2);
+    if (sw < 4 || sh < 4) return null;
+    const votos = {};
+    for (const alt of [36, 42, 48, 54, 60]) {
+      const k = alt / sh;
+      const c = document.createElement('canvas');
+      c.width = Math.round(sw * k) + 40; c.height = alt + 40;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.filter = 'grayscale(1)';
+      ctx.drawImage(canvas, sx, sy, sw, sh, 20, 20, Math.round(sw * k), alt);
+      const { data } = await w.recognize(c);
+      const t = String(data.text || '').replace(/\s+/g, '').replace(/[.,]+$/, '');
+      if (RE_NUM.test(t)) votos[t] = (votos[t] || 0) + 1;
+    }
+    const melhor = Object.entries(votos).sort((a, b) => b[1] - a[1])[0];
+    return melhor ? melhor[0] : null;
   }
 
   function periodo(textos) {
@@ -145,6 +178,13 @@
       const { data } = await w.recognize(canvas, {}, { blocks: true, text: true });
       const { achados, textoLinhas } = interpretar(palavras(data), canvas.width);
       if (!per.texto) per = periodo(textoLinhas);
+      await w.setParameters({ tessedit_pageseg_mode: '7', tessedit_char_whitelist: '0123456789.,%' });
+      try {
+        for (const a of achados) {
+          const t = await conferirNumero(w, canvas, a.caixa);
+          if (t) { const v = numero(t, a.mil); if (Number.isFinite(v) && (a.campo !== 'aberturaEmail' || /%$/.test(t) || v <= 100)) a.valor = v; }
+        }
+      } finally { await w.setParameters({ tessedit_pageseg_mode: '11', tessedit_char_whitelist: '' }); }
       // o primeiro valor de cada campo vale (ordem de leitura: de cima para baixo)
       achados.sort((a, b) => a.y - b.y || a.x - b.x).forEach((a) => {
         if (!Number.isFinite(a.valor)) return;

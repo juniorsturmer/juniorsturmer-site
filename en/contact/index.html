@@ -59,6 +59,9 @@
       <form class="cx-r" name="contato" method="POST" action="/en/thanks/" data-netlify="true" netlify-honeypot="bot-field">
         <input type="hidden" name="form-name" value="contato">
         <input type="hidden" name="idioma" value="en">
+        <input type="hidden" name="origem_tecnica" value="">
+        <input type="hidden" name="pagina_entrada" value="">
+        <input type="hidden" name="ultimo_artigo" value="">
         <p class="hp"><label>Don't fill this in <input name="bot-field"></label></p>
         <h2 class="t">Your project <em>starts here.</em></h2>
         <fieldset class="cx-need"><legend>What do you need?</legend><div class="opts"><label class="opt"><input type="checkbox" name="servicos[]" value="diagnostico"><span>Diagnosis</span></label><label class="opt"><input type="checkbox" name="servicos[]" value="estrategia"><span>Strategy and positioning</span></label><label class="opt"><input type="checkbox" name="servicos[]" value="identidade"><span>Visual identity</span></label><label class="opt"><input type="checkbox" name="servicos[]" value="experiencias"><span>Experiences</span></label><label class="opt"><input type="checkbox" name="servicos[]" value="nao-sei"><span>Not sure yet</span></label></div></fieldset>
@@ -69,6 +72,7 @@
           <div class="cx-f"><label for="whatsapp">WhatsApp / phone <span class="req">*</span></label><input id="whatsapp" name="whatsapp" type="tel" autocomplete="tel" required placeholder="+55 00 00000-0000"></div>
           <div class="cx-f"><label for="segmento">Industry</label><input id="segmento" name="segmento" type="text" placeholder="Manufacturing, food, logistics..."></div>
           <div class="cx-f"><label for="momento">Where your brand is</label><select id="momento" name="momento"><option value="">Choose one</option><option>The company is just starting</option><option>The company grew and the brand fell behind</option><option>Launching a product or unit</option><option>I want to reposition the brand</option><option>I want to create an event or experience</option><option>Something else</option></select></div>
+          <div class="cx-f cx-w"><label for="como_conheceu">How did you first hear about me? <span class="req">*</span></label><input id="como_conheceu" name="como_conheceu" type="text" required maxlength="200" placeholder="Google, Instagram, LinkedIn, a referral..."></div>
           <div class="cx-f cx-w"><label for="mensagem">Tell me a bit more</label><textarea id="mensagem" name="mensagem" rows="3" placeholder="What's happening with your brand today and where you want to go"></textarea></div>
         </div>
         <button class="cx-send" type="submit">Send message<span class="ar"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></button>

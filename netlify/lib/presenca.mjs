@@ -168,11 +168,53 @@ export async function aplicarSemente() {
   return n;
 }
 
+// ---------- checagem mensal nas IAs ----------
+// res: 5 perguntas x 4 IAs (ChatGPT, Gemini, Claude, Perplexity), 1 = citou. copilot: citações no relatório AI Performance do Bing.
+export const PERGUNTAS_IA = 5;
+export const IAS = ['ChatGPT', 'Gemini', 'Claude', 'Perplexity'];
+export async function registrarIA({ mes, res, copilot, obs }) {
+  if (!/^\d{4}-\d{2}$/.test(String(mes || ''))) throw new Error('Mês inválido');
+  const grade = Array.from({ length: PERGUNTAS_IA }, (_, q) => Array.from({ length: IAS.length }, (_, k) => (res && res[q] && res[q][k] ? 1 : 0)));
+  const ia = (await loja().get('ia', { type: 'json' })) || {};
+  const cop = Number.parseInt(copilot, 10);
+  ia[mes] = { res: grade, copilot: Number.isFinite(cop) && cop >= 0 ? cop : null, obs: String(obs || '').slice(0, 300), em: Date.now() };
+  await loja().setJSON('ia', ia);
+}
+export async function apagarIA(mes) {
+  const ia = (await loja().get('ia', { type: 'json' })) || {};
+  delete ia[mes];
+  await loja().setJSON('ia', ia);
+}
+
+// ---------- ações de autoridade externa (o que foi plantado) ----------
+export const TIPOS_ACAO = { pauta: 'Pauta ou artigo enviado', podcast: 'Podcast', palestra: 'Palestra ou evento', credito: 'Crédito no site de cliente', perfil: 'Perfil ou diretório', outro: 'Outro' };
+export const STATUS_ACAO = { enviado: 'Enviado', conversa: 'Em conversa', aceito: 'Aceito', publicado: 'Publicado', recusado: 'Sem retorno ou recusado' };
+export async function salvarAcao(a) {
+  const titulo = String(a.titulo || '').trim().slice(0, 200);
+  if (!titulo) throw new Error('Descreva a ação');
+  const acoes = (await loja().get('acoes', { type: 'json' })) || {};
+  const id = a.id && acoes[a.id] ? a.id : `a${Date.now().toString(36)}`;
+  acoes[id] = {
+    id, titulo,
+    tipo: TIPOS_ACAO[a.tipo] ? a.tipo : 'outro',
+    status: STATUS_ACAO[a.status] ? a.status : 'enviado',
+    data: /^\d{4}-\d{2}-\d{2}$/.test(String(a.data)) ? a.data : new Date().toISOString().slice(0, 10),
+    contato: String(a.contato || '').trim().slice(0, 120),
+    em: Date.now(),
+  };
+  await loja().setJSON('acoes', acoes);
+}
+export async function apagarAcao(id) {
+  const acoes = (await loja().get('acoes', { type: 'json' })) || {};
+  delete acoes[id];
+  await loja().setJSON('acoes', acoes);
+}
+
 // o que o painel recebe
 export async function dadosPresenca() {
   const lista = feeds();
   await aplicarSemente();
-  const [itens, coleta] = await Promise.all([lerItens(), loja().get('coleta', { type: 'json' })]);
+  const [itens, coleta, ia, acoes] = await Promise.all([lerItens(), loja().get('coleta', { type: 'json' }), loja().get('ia', { type: 'json' }), loja().get('acoes', { type: 'json' })]);
   const todos = Object.values(itens).sort((a, b) => String(b.data || '0').localeCompare(String(a.data || '0')) || (b.achadoEm || 0) - (a.achadoEm || 0));
   const limpo = (x) => ({ id: x.id, titulo: x.titulo, link: x.link, fonte: x.fonte, data: x.data, trecho: x.trecho, alerta: x.alerta, origem: x.origem, tipo: x.tipo, marco: x.marco, obs: x.obs });
   return {
@@ -183,6 +225,10 @@ export async function dadosPresenca() {
     revisar: todos.filter((x) => x.estado === 'novo').slice(0, 60).map(limpo),
     confirmadas: todos.filter((x) => x.estado === 'confirmado').map(limpo),
     descartadas: todos.filter((x) => x.estado === 'descartado').length,
+    ia: { ias: IAS, meses: Object.entries(ia || {}).sort((a, b) => b[0].localeCompare(a[0])).map(([mes, v]) => ({ mes, ...v })) },
+    acoes: Object.values(acoes || {}).sort((a, b) => String(b.data).localeCompare(String(a.data))),
+    tiposAcao: TIPOS_ACAO,
+    statusAcao: STATUS_ACAO,
   };
 }
 

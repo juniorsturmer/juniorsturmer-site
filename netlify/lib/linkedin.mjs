@@ -73,7 +73,8 @@ const COL = {
   url: (h) => /url|link/.test(h),
   impressoes: (h) => /impress/.test(h),
   engajamentos: (h) => /engaj|engag/.test(h),
-  novosSeg: (h) => /novos seguidores|new followers|seguidores novos/.test(h),
+  novosSeg: (h) => /novos seguidores|new followers|seguidores novos|seguidores ganhos|followers gained|ganho de seguidores|net followers|seguidores liquidos/.test(h),
+  totalSeg: (h) => /^(total de seguidores|seguidores no total|total followers|seguidores|followers|total)$/.test(h),
   alcance: (h) => /members reached|membros alcan|alcance|reach/.test(h),
   valor: (h) => /^(value|valor)$/.test(h),
   pct: (h) => /percent|porcent|%/.test(h),
@@ -101,7 +102,9 @@ export function interpretar(abas) {
       // total de seguidores: "Total followers on 12/15/2025: | 1.234"
       cab.forEach((h, idx) => {
         if (!/total (de )?seguidores|total followers|seguidores no total/.test(h)) return;
-        const num = linhas[k].slice(idx + 1).map(inteiro).find((v) => v !== null);
+        // o número pode vir na célula ao lado ou dentro do mesmo texto: "Total followers on 8/21/2025: 5086"
+        const noTexto = String(linhas[k][idx]).match(/:\s*([\d.,\s]+)\s*$/);
+        const num = noTexto ? inteiro(noTexto[1]) : linhas[k].slice(idx + 1).map(inteiro).find((v) => v !== null);
         if (num === undefined || num === null) return;
         const dt = lerData((String(linhas[k][idx]).match(/(\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|\d{4}-\d{2}-\d{2})/) || [])[1] || '', ordem) || new Date().toISOString().slice(0, 10);
         r.seguidores[dt] = num; usada = true;
@@ -124,12 +127,20 @@ export function interpretar(abas) {
       if (iData >= 0 && iUrl < 0) {
         const cols = {};
         for (const kk of ['impressoes', 'engajamentos', 'novosSeg']) { const idx = achar(COL[kk]); if (idx >= 0) cols[kk] = idx; }
-        if (Object.keys(cols).length) {
+        const iTotal = achar(COL.totalSeg);
+        if (Object.keys(cols).length || iTotal >= 0) {
+          const totais = [];
           for (let j = k + 1; j < linhas.length; j++) {
             const dt = lerData(linhas[j][iData], ordem);
             if (!dt) { if (vazio(linhas[j][iData])) break; continue; }
             const dia = r.diario[dt] || (r.diario[dt] = {});
             for (const [kk, idx] of Object.entries(cols)) { const v = inteiro(linhas[j][idx]); if (v !== null) dia[kk] = v; }
+            if (iTotal >= 0) { const v = inteiro(linhas[j][iTotal]); if (v !== null) { r.seguidores[dt] = v; totais.push([dt, v]); } }
+          }
+          // só o total por dia (sem coluna de novos): os novos seguidores saem da diferença entre um dia e o anterior
+          if (cols.novosSeg === undefined && totais.length > 1) {
+            totais.sort((a, b) => a[0].localeCompare(b[0]));
+            for (let t = 1; t < totais.length; t++) { const dif = totais[t][1] - totais[t - 1][1]; r.diario[totais[t][0]].novosSeg = Math.max(0, dif); }
           }
           usada = true;
           continue;
@@ -231,7 +242,8 @@ export async function importar({ arquivo, abas }) {
   await garantirLegado(d);
   const id = novoId();
   const datas = Object.keys(r.diario).sort();
-  const resumo = { id, em: Date.now(), arquivo: String(arquivo || 'arquivo').slice(0, 120), dias: nDias, posts: nPosts, seguidores: nSeg, publico: nPub, de: datas[0] || '', ate: datas[datas.length - 1] || '', abas: r.reconhecido };
+  const diasNovos = Object.values(r.diario).filter((x) => x.novosSeg !== undefined).length;
+  const resumo = { id, em: Date.now(), arquivo: String(arquivo || 'arquivo').slice(0, 120), dias: nDias, posts: nPosts, seguidores: nSeg, publico: nPub, diasNovosSeg: diasNovos, de: datas[0] || '', ate: datas[datas.length - 1] || '', abas: r.reconhecido };
   await loja().setJSON(`imp/${id}`, { diario: r.diario, seguidores: r.seguidores, posts: r.posts, publico: nPub ? r.publico : null, publicoEm: new Date().toISOString().slice(0, 10), periodo: r.periodo });
   d.importacoes = [resumo, ...d.importacoes].slice(0, 60);
   await gravar(await refazer(d));

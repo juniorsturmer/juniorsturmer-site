@@ -12,6 +12,8 @@
   const MAX_PARTES = 12;
   let MSG = '';
   let LENDO = false;
+  let LENDO_TXT = '';
+  let IA_FORA = '';
   let REVISAO = null;   // { leitura, miniaturas: [url], prints }
   let ABERTA = null;    // edição com detalhe aberto
 
@@ -281,7 +283,7 @@
   function revisao() {
     const r = REVISAO, l = r.leitura;
     const eds = l.edicoes.length ? l.edicoes : [];
-    return `<div class="card nl-rev mt" id="nl-rev">${cardH('Confira antes de salvar', `${r.manual ? 'Registro à mão' : `Leitura de ${r.prints} ${r.prints === 1 ? 'print' : 'prints'}`}${l.telas && l.telas.length ? ` · ${esc(l.telas.join(', '))}` : ''}. Corrija o que estiver errado; campo vazio não é salvo.`, '', 'check')}
+    return `<div class="card nl-rev mt" id="nl-rev">${cardH('Confira antes de salvar', `${r.manual ? 'Registro à mão' : `${r.ocr ? 'Lido no navegador' : 'Lido pela IA'}: ${r.prints} ${r.prints === 1 ? 'print' : 'prints'}`}${l.telas && l.telas.length ? ` · ${esc(l.telas.join(', '))}` : ''}. Os números já estão preenchidos: confira e clique em Salvar leitura.`, '', 'check')}
       ${r.miniaturas.length ? `<div class="nl-mini">${r.miniaturas.map((u) => `<a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="Print enviado"></a>`).join('')}</div>` : ''}
       ${l.avisos && l.avisos.length ? `<div class="callout-s nl-aviso mt-s"><b>Atenção na leitura:</b> ${l.avisos.map(esc).join(' ')}</div>` : ''}
       <form id="nl-form">
@@ -360,17 +362,37 @@
     LENDO = true; MSG = ''; P.redesenhar();
     const miniaturas = imgs.map((f) => URL.createObjectURL(f));
     try {
+      if (IA_FORA) { const e = new Error(IA_FORA); e.codigo = 'ia_fora'; throw e; }
       const partes = await prepararImagens(imgs);
       if (partes.length > MAX_PARTES) throw new Error(`Os prints somam ${partes.length} partes; o limite é ${MAX_PARTES} por vez. Mande menos prints ou prints mais curtos.`);
       const j = await chamar('ler-prints', { imagens: partes });
       REVISAO = { leitura: j.leitura, miniaturas, prints: imgs.length };
       MSG = '';
     } catch (e) {
-      if (['sem_chave', 'chave_recusada', 'sem_credito'].includes(e.codigo)) { REVISAO = { leitura: vazia(), miniaturas, prints: imgs.length, manual: true }; MSG = `${e.message} Os prints estão ao lado para consulta.`; }
-      else MSG = `Não foi possível ler: ${e.message}`;
+      // sem IA (chave ausente, recusada, sem crédito ou fora do ar): lê no próprio navegador
+      if (e.codigo || /erro 5\d\d|failed to fetch|network/i.test(e.message)) {
+        IA_FORA = e.message;
+        try {
+          const leitura = await lerNoNavegador(imgs);
+          REVISAO = { leitura, miniaturas, prints: imgs.length, ocr: true };
+          MSG = '';
+        } catch (e2) {
+          REVISAO = { leitura: vazia(), miniaturas, prints: imgs.length, manual: true };
+          MSG = `Não consegui ler os números (${e2.message}). Os prints estão ao lado para consulta.`;
+        }
+      } else MSG = `Não foi possível ler: ${e.message}`;
     }
-    LENDO = false; P.redesenhar();
+    LENDO = false; LENDO_TXT = ''; P.redesenhar();
     const rev = $('#nl-rev'); if (rev) rev.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  async function lerNoNavegador(imgs) {
+    if (!window.OcrPrints) throw new Error('leitor do navegador não carregou');
+    LENDO_TXT = 'Lendo no navegador. Na primeira vez baixa o leitor (uns 5 MB).'; P.redesenhar();
+    let ultimo = 0;
+    return window.OcrPrints.ler(imgs, (status, prog) => {
+      const t = /recogniz/.test(status) ? `Lendo os números... ${Math.round(prog * 100)}%` : 'Preparando o leitor de prints...';
+      if (Date.now() - ultimo > 400) { ultimo = Date.now(); const el = document.querySelector('#nl-drop span'); if (el) el.textContent = t; }
+    });
   }
   const vazia = () => ({ periodo: { de: '', ate: '', texto: '' }, panorama: {}, edicoes: [], publico: null, avisos: [], telas: [], dataCaptura: ymdLocal(new Date()) });
 
@@ -407,7 +429,7 @@
       ${MSG ? `<div class="callout" style="margin-bottom:16px">${esc(MSG)}</div>` : ''}
       <div class="grid g-main">
         <div class="card">${cardH('Prints da newsletter', ult ? `Último envio ${dataCurta(ymdDe(ult.em))}` : 'Nenhum print ainda', 'nl_prints', 'linkedin')}
-          <label class="ln-drop" id="nl-drop"><input type="file" id="nl-arq" accept="image/png,image/jpeg,image/webp" multiple hidden><b>${LENDO ? 'Lendo os prints...' : '+ Enviar prints'}</b><span>${LENDO ? 'Leva uns segundos. Não feche a página.' : 'Escolha, arraste ou cole com Ctrl+V · PNG ou JPG · vários de uma vez'}</span></label>
+          <label class="ln-drop" id="nl-drop"><input type="file" id="nl-arq" accept="image/png,image/jpeg,image/webp" multiple hidden><b>${LENDO ? 'Lendo os prints...' : '+ Enviar prints'}</b><span>${LENDO ? esc(LENDO_TXT || 'Leva uns segundos. Não feche a página.') : 'Escolha, arraste ou cole com Ctrl+V · PNG ou JPG · vários de uma vez'}</span></label>
           <div class="ln-acoes"><button type="button" class="btn" id="nl-manual" ${LENDO ? 'disabled' : ''}>Preencher à mão</button></div>
           ${comoTirar()}
           ${(nl.leituras || []).length ? `<div class="lst mt-s">${nl.leituras.slice(0, 8).map((x) => `<div class="lst-i"><div>${x.origem === 'manual' ? 'Registro à mão' : `${x.prints || ''} ${x.prints === 1 ? 'print' : 'prints'}`}<small>${[x.panorama && `visão geral${x.texto ? ` (${esc(x.texto)})` : x.de ? ` (${dataCurta(x.de)} a ${dataCurta(x.ate)})` : ''}`, x.nEdicoes && `${x.nEdicoes} ${x.nEdicoes === 1 ? 'edição' : 'edições'}`, x.publico && 'público'].filter(Boolean).join(' · ')}</small></div><div class="r"><small>${dataCurta(ymdDe(x.em))}</small><button type="button" class="lnk ln-apagar" data-nl-apagar="${esc(x.id)}">apagar</button></div></div>`).join('')}</div>` : ''}

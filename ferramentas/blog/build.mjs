@@ -733,6 +733,21 @@ const painelDir = path.join(OUT, 'metricas');
 if (fs.existsSync(painelDir)) {
   const lista = POSTS.pt.map((a) => ({ id: a.id, titulo: a.tituloPt, categoria: a.catPt, data: iso(a.data), url: a.url, urlEn: a.par ? a.par.url : null }));
   fs.writeFileSync(path.join(painelDir, 'posts.json'), JSON.stringify(lista));
+  // leitura de prints no navegador (Tesseract.js), usada na newsletter quando a leitura por IA não está disponível
+  const ocrDir = path.join(painelDir, 'ocr');
+  const nm = (...p) => path.join(ROOT, 'node_modules', ...p);
+  const arquivosOcr = [
+    [nm('tesseract.js', 'dist', 'tesseract.min.js'), 'tesseract.min.js'],
+    [nm('tesseract.js', 'dist', 'worker.min.js'), 'worker.min.js'],
+    [nm('tesseract.js-core', 'tesseract-core-relaxedsimd-lstm.wasm.js'), 'tesseract-core-relaxedsimd-lstm.wasm.js'],
+    [nm('tesseract.js-core', 'tesseract-core-simd-lstm.wasm.js'), 'tesseract-core-simd-lstm.wasm.js'],
+    [nm('tesseract.js-core', 'tesseract-core-lstm.wasm.js'), 'tesseract-core-lstm.wasm.js'],
+    [nm('@tesseract.js-data', 'por', '4.0.0_best_int', 'por.traineddata.gz'), 'por.traineddata.gz'],
+  ];
+  if (arquivosOcr.every(([de]) => fs.existsSync(de))) {
+    fs.mkdirSync(ocrDir, { recursive: true });
+    arquivosOcr.forEach(([de, para]) => fs.copyFileSync(de, path.join(ocrDir, para)));
+  } else console.warn('[painel] arquivos do Tesseract.js não encontrados; a leitura de prints no navegador fica indisponível');
 }
 
 const llmsFile = path.join(OUT, 'llms.txt');

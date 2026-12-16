@@ -41,15 +41,32 @@ export async function tokenGoogle() {
   return tokenCache.token;
 }
 
-async function chamar(url, corpo) {
-  const token = await tokenGoogle();
-  const r = await fetch(url, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) {
-    const msg = (j.error && j.error.message) || `HTTP ${r.status}`;
-    throw new Error(msg);
-  }
-  return j;
+// O GA4 aceita no máximo 10 consultas simultâneas por propriedade (somando todas as funções abertas).
+// Cada categoria tem uma fila: poucas consultas por vez e nova tentativa quando o Google pede para esperar.
+const FILAS = { ga4: { max: 2, ativos: 0, espera: [] }, tempoReal: { max: 2, ativos: 0, espera: [] }, sc: { max: 4, ativos: 0, espera: [] } };
+async function naFila(nome, fn) {
+  const f = FILAS[nome];
+  if (f.ativos >= f.max) await new Promise((ok) => f.espera.push(ok));
+  f.ativos += 1;
+  try { return await fn(); } finally { f.ativos -= 1; const prox = f.espera.shift(); if (prox) prox(); }
+}
+const pausa = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const filaDa = (url) => (url.includes(':runRealtimeReport') ? 'tempoReal' : url.includes('analyticsdata') ? 'ga4' : 'sc');
+
+async function chamar(url, corpo, metodo = 'POST') {
+  return naFila(filaDa(url), async () => {
+    for (let tentativa = 0; ; tentativa++) {
+      const token = await tokenGoogle();
+      const r = await fetch(url, { method: metodo, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: metodo === 'GET' ? undefined : JSON.stringify(corpo) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) return j;
+      const msg = (j.error && j.error.message) || `HTTP ${r.status}`;
+      // cota de simultaneidade ou excesso momentâneo: espera um pouco e tenta de novo (até 4 vezes)
+      const temporario = r.status === 429 || r.status === 503 || /concurrent|exhausted|rate limit|try again/i.test(msg);
+      if (temporario && tentativa < 4) { await pausa(600 * (tentativa + 1) + Math.random() * 400); continue; }
+      throw new Error(msg);
+    }
+  });
 }
 
 // GA4: dimensões personalizadas registradas na propriedade (para só pedir o que existe)
@@ -57,10 +74,7 @@ let metaCache = null;
 export async function ga4Dimensoes() {
   if (metaCache && metaCache.em > Date.now() - 6 * 36e5) return metaCache.dims;
   const id = env('GA4_PROPERTY_ID');
-  const token = await tokenGoogle();
-  const r = await fetch(`https://analyticsdata.googleapis.com/v1beta/properties/${encodeURIComponent(id)}/metadata`, { headers: { Authorization: `Bearer ${token}` } });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error((j.error && j.error.message) || `HTTP ${r.status}`);
+  const j = await chamar(`https://analyticsdata.googleapis.com/v1beta/properties/${encodeURIComponent(id)}/metadata`, null, 'GET');
   const dims = new Set((j.dimensions || []).map((d) => d.apiName).filter((n) => n.startsWith('customEvent:')));
   metaCache = { em: Date.now(), dims };
   return dims;

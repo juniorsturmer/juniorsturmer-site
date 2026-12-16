@@ -70,7 +70,8 @@ export async function lerPrints({ imagens } = {}) {
   });
   if (total > MAX_TOTAL) throw new Error('As imagens passaram do limite de tamanho. Mande menos prints por vez.');
 
-  const chave = env('ANTHROPIC_API_KEY');
+  // tira espaço, quebra de linha e aspas que às vezes entram junto ao colar a chave no Netlify
+  const chave = String(env('ANTHROPIC_API_KEY') || '').trim().replace(/^["']+|["']+$/g, '');
   if (!chave) { const e = new Error('A leitura automática precisa da variável ANTHROPIC_API_KEY no Netlify. Enquanto isso, preencha os números à mão.'); e.codigo = 'sem_chave'; throw e; }
   if (!(await dentroDoLimite())) throw new Error(`Limite de ${LIMITE_DIA} leituras por dia atingido. Tente amanhã ou preencha à mão.`);
 
@@ -89,7 +90,11 @@ export async function lerPrints({ imagens } = {}) {
   if (!r.ok) {
     const corpo = (await r.text()).slice(0, 300);
     console.error('[newsletter] API', r.status, corpo);
-    throw new Error(r.status === 401 ? 'A chave da API da Anthropic foi recusada. Confira a ANTHROPIC_API_KEY no Netlify.' : `A leitura falhou (erro ${r.status}). Tente de novo em instantes.`);
+    let e;
+    if (r.status === 401 || r.status === 403) { e = new Error('A chave da API da Anthropic foi recusada (vencida, apagada ou copiada pela metade). Crie uma nova no Claude Console, troque a ANTHROPIC_API_KEY no Netlify e publique o site de novo. Enquanto isso, preencha à mão.'); e.codigo = 'chave_recusada'; }
+    else if (r.status === 400 && /credit|balance|billing/i.test(corpo)) { e = new Error('A conta da API da Anthropic está sem créditos. Adicione créditos no Claude Console (Billing). Enquanto isso, preencha à mão.'); e.codigo = 'sem_credito'; }
+    else e = new Error(`A leitura falhou (erro ${r.status}). Tente de novo em instantes.`);
+    throw e;
   }
   const dados = await r.json();
   const bruto = (dados.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');

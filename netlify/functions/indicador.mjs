@@ -81,7 +81,7 @@ export default async (req, context) => {
     try { if (new URL(origem).host !== new URL(req.url).host) return resposta({ erro: 'origem' }, 403); } catch (e) { return resposta({ erro: 'origem' }, 403); }
   }
 
-  const chaveApi = env('ANTHROPIC_API_KEY');
+  const chaveApi = String(env('ANTHROPIC_API_KEY') || '').trim().replace(/^["']+|["']+$/g, '');
   if (!chaveApi) return resposta({ erro: 'config' }, 503);
 
   let texto = '', lang = 'pt';

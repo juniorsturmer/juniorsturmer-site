@@ -366,7 +366,7 @@
       REVISAO = { leitura: j.leitura, miniaturas, prints: imgs.length };
       MSG = '';
     } catch (e) {
-      if (e.codigo === 'sem_chave') { REVISAO = { leitura: vazia(), miniaturas, prints: imgs.length, manual: true }; MSG = `${e.message} Os prints estão ao lado para consulta.`; }
+      if (['sem_chave', 'chave_recusada', 'sem_credito'].includes(e.codigo)) { REVISAO = { leitura: vazia(), miniaturas, prints: imgs.length, manual: true }; MSG = `${e.message} Os prints estão ao lado para consulta.`; }
       else MSG = `Não foi possível ler: ${e.message}`;
     }
     LENDO = false; P.redesenhar();

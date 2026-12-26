@@ -40,6 +40,7 @@ function limpar(d) {
     data: dataOk(d.data) || hojeSP(),
     validade: Math.max(1, Math.min(180, Math.round(Number(d.validade)) || 15)),
     rodape: txt(d.rodape, 120),
+    instagram: txt(d.instagram, 60),
   };
 }
 

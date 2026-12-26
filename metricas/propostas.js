@@ -15,8 +15,8 @@
   // ---------- soluções (texto base das páginas de serviço do site) ----------
   const SOLUCOES = {
     identidade: {
-      nome: 'Identidade visual',
-      apresentacao: 'Logo, cores, tipografia e todo o sistema visual da sua marca, construídos a partir da estratégia do negócio. Uma identidade à altura do que a empresa já é, pronta pra crescer junto com ela. Toda identidade que eu crio parte do negócio: se a empresa já tem estratégia definida, eu parto dela. Se não tem, fazemos juntos uma etapa estratégica antes de qualquer desenho. É isso que faz a identidade durar.',
+      nome: 'Identidade visual', titulo: 'Projeto de Identidade Visual',
+      apresentacao: 'Logo, cores, tipografia e todo o sistema visual da sua marca, construídos a partir da estratégia do negócio. Uma identidade à altura do que a empresa já é, pronta pra crescer junto com ela. Toda identidade que eu crio parte do negócio: se a empresa já tem estratégia definida, eu parto dela. Se não tem, fazemos juntos uma etapa estratégica antes do início do projeto. É isso que faz a identidade durar.',
       itens: [
         'Logo e variações: versões do logo para cada uso, do digital à frota',
         'Paleta de cores e tipografia: as cores e as fontes que dão personalidade à marca',
@@ -32,7 +32,7 @@
       ],
     },
     diagnostico: {
-      nome: 'Diagnóstico de marca',
+      nome: 'Diagnóstico de marca', titulo: 'Projeto de Diagnóstico de Marca',
       apresentacao: 'Antes de mudar o logo, o site ou a campanha, vale entender o que está acontecendo com a sua marca. O diagnóstico mostra como ela é vista, onde está perdendo oportunidade e por onde começar. Você recebe um relatório claro, sem enrolação, com o que está funcionando, o que está travando e uma lista de prioridades.',
       itens: [
         'O negócio: modelo, momento, objetivos e o que os sócios esperam da marca',
@@ -49,7 +49,7 @@
       ],
     },
     estrategia: {
-      nome: 'Estratégia e posicionamento de marca',
+      nome: 'Estratégia e posicionamento de marca', titulo: 'Projeto de Estratégia e Posicionamento de Marca',
       apresentacao: 'A estratégia de marca define o que a sua empresa defende, pra quem fala e como se diferencia, e vira o norte de todas as decisões de marca e comunicação. Você recebe um documento de estratégia de marca, apresentado e explicado pra você e para a liderança, pronto pra guiar identidade visual, comunicação, comercial e marketing.',
       itens: [
         'Posicionamento: o lugar que a marca ocupa na cabeça do cliente e por que ela é a escolha certa',
@@ -67,7 +67,7 @@
       ],
     },
     experiencias: {
-      nome: 'Experiências de marca',
+      nome: 'Experiências de marca', titulo: 'Projeto de Experiências de Marca',
       apresentacao: 'Eventos, feiras, ações com clientes e ativações que fazem as pessoas viverem a marca. Eu construo a experiência junto com a sua equipe, do conceito à direção criativa, para que tudo saia fiel à marca.',
       itens: [
         'Conceito e planejamento: a ideia central, o objetivo e o público da experiência',
@@ -84,10 +84,10 @@
         'Entrega: a experiência no ar, fiel ao que foi planejado',
       ],
     },
-    personalizada: { nome: 'Projeto sob medida', apresentacao: '', itens: [], etapas: [] },
+    personalizada: { nome: 'Projeto sob medida', titulo: 'Projeto sob medida', apresentacao: '', itens: [], etapas: [] },
   };
   const ORDEM_SOL = ['identidade', 'diagnostico', 'estrategia', 'experiencias', 'personalizada'];
-  const PAGAMENTOS = ['50% na aprovação e 50% na entrega', 'À vista via Pix', 'Em até 3x no boleto'];
+  const PAGAMENTOS = ['50% para iniciar o projeto e 50% após a aprovação e conclusão', 'À vista via Pix', 'Em até 3x no boleto'];
   const OBS_PADRAO = 'Em todas as etapas, você fala direto comigo.';
 
   // ---------- estado ----------
@@ -99,10 +99,10 @@
     const s = SOLUCOES[servico] || SOLUCOES.identidade;
     return {
       id: null, numero: '', servico: servico || 'identidade', cliente: '', empresa: '', contatoId: '', sincCrm: true,
-      tituloCapa: 'Proposta', nomeServico: s.nome, capaImg: '',
+      tituloCapa: 'Proposta', nomeServico: s.titulo, capaImg: '',
       apresentacao: s.apresentacao, itens: s.itens.join('\n'), etapas: s.etapas.join('\n'), observacao: OBS_PADRAO,
       investimento: '', pagamento: PAGAMENTOS[0], prazo: '', data: hojeYmd(), validade: 15,
-      rodape: lembrar('pp_rodape') || 'juniorsturmer.com.br',
+      rodape: lembrar('pp_rodape') || 'juniorsturmer.com.br', instagram: '@juniorsturmer',
     };
   }
   // trocar de solução só substitui os textos que ainda estão iguais ao padrão da solução anterior
@@ -110,7 +110,7 @@
     const f = ESTADO.form, ant = SOLUCOES[f.servico], s = SOLUCOES[nova];
     if (!s || nova === f.servico) return;
     const igual = (campo, padrao) => !f[campo].trim() || f[campo].trim() === padrao.trim();
-    if (igual('nomeServico', ant.nome)) f.nomeServico = s.nome;
+    if (igual('nomeServico', ant.titulo) || igual('nomeServico', ant.nome)) f.nomeServico = s.titulo;
     if (igual('apresentacao', ant.apresentacao)) f.apresentacao = s.apresentacao;
     if (igual('itens', ant.itens.join('\n'))) f.itens = s.itens.join('\n');
     if (igual('etapas', ant.etapas.join('\n'))) f.etapas = s.etapas.join('\n');
@@ -146,7 +146,7 @@
     const usados = (ESTADO.lista || []).filter((p) => String(p.numero || '').startsWith(`${ano}-`)).map((p) => Number(p.numero.split('-')[1]) || 0);
     return `${ano}-${String((usados.length ? Math.max(...usados) : 0) + 1).padStart(3, '0')}`;
   }
-  const nomeArquivo = (f) => `${['Proposta', f.nomeServico || SOLUCOES[f.servico].nome, f.empresa || f.cliente].filter(Boolean).join(' ').normalize('NFC').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim()}.pdf`;
+  const nomeArquivo = (f) => `${['Proposta', f.nomeServico || SOLUCOES[f.servico].titulo, f.empresa || f.cliente].filter(Boolean).join(' ').normalize('NFC').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim()}.pdf`;
 
   // ---------- montagem das 2 páginas (mm, A4 210 x 297) ----------
   // Gera uma lista de operações de desenho. A mesma lista vira a prévia (canvas) e o PDF (jsPDF).
@@ -154,7 +154,7 @@
   const COR = { ink: '#0a0a0a', branco: '#ffffff', lima: '#d0ff0d', g1: '#e9e8e4', g2: '#cfcdc8', g3: '#8d8b86', g4: '#5c5b58', g5: '#3a3a37', linhaEscura: '#2e2e2c' };
 
   function montar(f, med) {
-    const nomeServ = limpa(f.nomeServico || SOLUCOES[f.servico].nome);
+    const nomeServ = limpa(f.nomeServico || SOLUCOES[f.servico].titulo);
     const para = [f.cliente, f.empresa].map(limpa).filter(Boolean);
     const ops1 = [], ops2 = [];
     const quebra = (s, tam, est, larg) => { med.setFont('helvetica', est); med.setFontSize(tam); return med.splitTextToSize(limpa(s), larg); };
@@ -194,19 +194,23 @@
     // caixa preta do fim (investimento, pagamento, prazo): altura pelo conteúdo, colada no rodapé
     const cw = W - 2 * M, pad = 8;
     const cols = [
-      ['INVESTIMENTO', valorTexto(f.investimento) || 'A definir', 17, 'bold', 0.36],
-      ['FORMA DE PAGAMENTO', f.pagamento || 'A combinar', 10.5, 'normal', 0.38],
-      ['PRAZO', f.prazo || 'A definir', 13, 'bold', 0.26],
+      ['INVESTIMENTO', valorTexto(f.investimento) || 'A definir', 17, 'bold', 0.31],
+      ['FORMA DE PAGAMENTO', f.pagamento || 'A combinar', 10.5, 'normal', 0.39],
+      ['PRAZO DE DESENVOLVIMENTO DO PROJETO', f.prazo || 'A definir', 13, 'bold', 0.30],
     ];
     let xc = M + pad;
     const colsM = cols.map(([rot, val, tam, est, fr]) => {
       const lw = (cw - 2 * pad) * fr - 6;
       const ls = quebra(val, tam, est, lw);
-      const c = { rot, ls, tam, est, x: xc, alt: ls.length * tam * PT * 1.3 };
+      const rls = quebra(rot, 7.5, 'bold', lw);
+      const rotH = rls.length * 7.5 * PT * 1.3;
+      const c = { rls, rotH, ls, tam, est, x: xc, alt: rotH + ls.length * tam * PT * 1.3 };
       xc += (cw - 2 * pad) * fr;
       return c;
     });
-    const caixaH = Math.max(32, pad * 2 + 8 + Math.max(...colsM.map((c) => c.alt)));
+    const rotMax = Math.max(...colsM.map((c) => c.rotH));
+    colsM.forEach((c) => { c.alt += rotMax - c.rotH; c.rotH = rotMax; });
+    const caixaH = Math.max(32, pad * 2 + 5 + Math.max(...colsM.map((c) => c.alt)));
     const rodY = H - M + 2;
     const caixaY = rodY - 8 - caixaH;
     const limite = caixaY - 8;
@@ -276,11 +280,12 @@
 
     ops2.push({ k: 'rect', x: M, y: caixaY, w: cw, h: caixaH, cor: COR.ink, raio: 3 });
     colsM.forEach((c, i) => {
-      txt(ops2, c.rot, c.x, caixaY + pad + 2.4, 7.5, 'bold', COR.lima);
-      c.ls.forEach((l, j) => txt(ops2, l, c.x, caixaY + pad + 8 + c.tam * PT * 0.8 + j * c.tam * PT * 1.3, c.tam, c.est, COR.branco));
+      c.rls.forEach((l, j) => txt(ops2, l, c.x, caixaY + pad + 2.4 + j * 7.5 * PT * 1.3, 7.5, 'bold', COR.lima));
+      c.ls.forEach((l, j) => txt(ops2, l, c.x, caixaY + pad + c.rotH + 5 + c.tam * PT * 0.8 + j * c.tam * PT * 1.3, c.tam, c.est, COR.branco));
       if (i) ops2.push({ k: 'lin', x1: c.x - 5, y1: caixaY + pad, x2: c.x - 5, y2: caixaY + caixaH - pad, cor: COR.linhaEscura, w: 0.3 });
     });
     txt(ops2, f.rodape || 'juniorsturmer.com.br', M, rodY, 8, 'normal', COR.g3);
+    if (f.instagram) txt(ops2, f.instagram, W / 2, rodY, 8, 'bold', COR.ink, 'center');
     txt(ops2, `Proposta válida até ${dataBR(validadeYmd(f))}`, W - M, rodY, 8, 'normal', COR.g3, 'right');
     return { paginas: [ops1, ops2], cabe: r.y <= limite, escala: s };
   }
@@ -448,7 +453,7 @@
           </div>
           <div class="card">
             <div class="pp-sec">Capa</div>
-            <div class="pp-2">${campo('Título', inp('tituloCapa', 'Proposta'))}${campo('Nome do serviço', inp('nomeServico', SOLUCOES[f.servico].nome))}</div>
+            <div class="pp-2">${campo('Título', inp('tituloCapa', 'Proposta'))}${campo('Nome do projeto', inp('nomeServico', SOLUCOES[f.servico].titulo))}</div>
             <div class="pp-capa">
               ${f.capaImg ? `<img src="${f.capaImg}" alt="Imagem da capa">` : '<span class="pp-capa-v">Sem imagem: capa preta</span>'}
               <div class="acoes">
@@ -469,10 +474,10 @@
           <div class="card">
             <div class="pp-sec">Investimento, pagamento e prazo</div>
             <div class="pp-2">${campo('Investimento', inp('investimento', 'Ex.: 12000'))}${campo('Prazo de desenvolvimento', inp('prazo', 'Ex.: 45 dias úteis'))}</div>
-            ${campo('Forma de pagamento', inp('pagamento', 'Ex.: 50% na aprovação e 50% na entrega'))}
+            ${campo('Forma de pagamento', inp('pagamento', 'Ex.: 50% para iniciar o projeto e 50% após a aprovação e conclusão'))}
             <div class="pp-chips">${PAGAMENTOS.map((t) => `<button type="button" class="pp-chip" data-pag="${esc(t)}">${esc(t)}</button>`).join('')}</div>
             <div class="pp-2">${campo('Data da proposta', inp('data', '', 'date'))}${campo('Validade', `<select class="sel pp-sel" data-f="validade">${[7, 10, 15, 30, 60].map((d) => `<option value="${d}"${Number(f.validade) === d ? ' selected' : ''}>${d} dias</option>`).join('')}</select>`)}</div>
-            ${campo('Rodapé', inp('rodape', 'juniorsturmer.com.br'), 'site ou contato')}
+            <div class="pp-2">${campo('Rodapé', inp('rodape', 'juniorsturmer.com.br'), 'site ou contato')}${campo('Instagram', inp('instagram', '@juniorsturmer'), 'centro do rodapé')}</div>
           </div>
         </form>
         <div class="pp-prev-col">
@@ -594,7 +599,7 @@
     const rest = $('#pp-restaurar');
     if (rest) rest.addEventListener('click', () => {
       const s = SOLUCOES[ESTADO.form.servico];
-      Object.assign(ESTADO.form, { nomeServico: s.nome, apresentacao: s.apresentacao, itens: s.itens.join('\n'), etapas: s.etapas.join('\n'), observacao: OBS_PADRAO });
+      Object.assign(ESTADO.form, { nomeServico: s.titulo, apresentacao: s.apresentacao, itens: s.itens.join('\n'), etapas: s.etapas.join('\n'), observacao: OBS_PADRAO });
       P.redesenhar();
     });
     const capa = $('#pp-capa');

@@ -124,8 +124,10 @@
     return { titulo, apresentacao, itens, etapas };
   }
 
+  const ANO_INICIO = 2015; // começo no design e na construção de marcas
+  const anosDe = (f) => Math.max(1, Number((f.data || hojeYmd()).slice(0, 4)) - ANO_INICIO);
   const SOBRE_TITULO = 'Aprendi marca construindo negócio.';
-  const SOBRE_TEXTO = 'Sou Junior Sturmer, publicitário e estrategista de marca. Comecei no varejo, aprendi design sozinho e passei pela direção de arte em agência. Desde 2019 construo e conduzo o marketing e o branding da TruckPag, fintech que nasceu sem investidor e hoje movimenta mais de R$ 2 bilhões por ano. Hoje levo esse olhar de negócio para empresas de todo o Brasil.';
+  const SOBRE_TEXTO = 'Sou Junior Sturmer, publicitário e estrategista de marca. Comecei no varejo, aprendi design sozinho e há {anos} anos atuo com design e construção de marcas, passando pela direção de arte em agência. Desde 2019 construo e conduzo o marketing e o branding da TruckPag, fintech que nasceu sem investidor e hoje movimenta mais de R$ 2 bilhões por ano. Hoje levo esse olhar de negócio para empresas de todo o Brasil.';
 
   function novaProposta(servico) {
     const servicos = [servico || 'identidade'];
@@ -234,57 +236,39 @@
     // Foto em arco à esquerda (como no site), texto à direita, grid das marcas embaixo.
     if (f.incluirSobre !== false) {
       opsS.push({ k: 'rect', x: 0, y: 0, w: W, h: H, cor: COR.branco });
-      const fw = 78, fh = 146;
+      const fw = 70, fh = 106;
       if (rec && rec.foto) opsS.push({ k: 'img', src: rec.foto, x: M, y: M, w: fw, h: fh });
       else opsS.push({ k: 'rect', x: M, y: M, w: fw, h: fh, cor: COR.g1, raio: 3 });
       const xr = M + fw + 10, wr = W - M - xr;
-      // linhas de destaque, coladas embaixo, alinhadas com o pé da foto
-      const destaques = [
-        ['Desde 2019', 'construindo marca do zero'],
-        ['Negócio antes do design', 'toda decisão de marca tem um motivo comercial'],
-        ['Direto com o estrategista', 'da primeira conversa à entrega, você fala comigo'],
-      ];
-      const dh = 13.5, yd0 = M + fh - destaques.length * dh;
-      destaques.forEach(([t, sub], i) => {
-        const y = yd0 + i * dh;
-        opsS.push({ k: 'lin', x1: xr, y1: y, x2: W - M, y2: y, cor: COR.g1, w: 0.3 });
-        opsS.push({ k: 'rect', x: xr, y: y + 3.4, w: 6.6, h: 6.6, cor: COR.ink, raio: 1.6 });
-        opsS.push({ k: 'rect', x: xr + 2.55, y: y + 5.95, w: 1.5, h: 1.5, cor: COR.lima });
-        txt(opsS, t, xr + 10, y + 6.1, 10, 'bold', COR.ink);
-        txt(opsS, sub, xr + 10, y + 10.1, 8.5, 'normal', COR.g4);
-      });
-      const formacao = ['Publicidade · FAG', 'Marketing Digital Avançado · ESPM', 'Marketing & Growth · G4 Educação'];
-      const yf0 = yd0 - 7 - 5 - formacao.length * 4.3;
-      txt(opsS, 'FORMAÇÃO', xr, yf0 + 2.6, 7.5, 'bold', COR.g3);
-      formacao.forEach((l, i) => txt(opsS, l, xr, yf0 + 8.2 + i * 4.3, 8.8, 'normal', COR.ink));
-      // título e texto: reduzem juntos se não couberem acima da formação
-      const limiteR = yf0 - 6;
+      // título e texto ao lado da foto; reduzem juntos se não couberem na altura dela
+      const sobreTxt = String(f.sobreTexto || '').replace(/\{anos\}/g, String(anosDe(f)));
       let e = 1, bloc;
       const montaR = (k) => {
         const o = [];
         txt(o, 'SOBRE MIM', xr, M + 2.6, 7.5, 'bold', COR.g3);
-        let y = bloco(o, f.sobreTitulo || SOBRE_TITULO, xr, M + 8, wr, 22 * k, 'bold', COR.ink, 1.12);
-        y = bloco(o, f.sobreTexto || '', xr, y + 5, wr, 9.8 * k, 'normal', COR.g4, 1.5);
+        let y = bloco(o, f.sobreTitulo || SOBRE_TITULO, xr, M + 8, wr, 25 * k, 'bold', COR.ink, 1.1);
+        y = bloco(o, sobreTxt, xr, y + 6, wr, 10.8 * k, 'normal', COR.g4, 1.52);
         return { o, y };
       };
       bloc = montaR(e);
-      while (bloc.y > limiteR && e > 0.7) { e = Math.round((e - 0.04) * 100) / 100; bloc = montaR(e); }
+      while (bloc.y > M + fh && e > 0.7) { e = Math.round((e - 0.04) * 100) / 100; bloc = montaR(e); }
       opsS.push(...bloc.o);
-      // grid das marcas (as mesmas imagens da seção Projetos do site) + a célula "50+ marcas"
-      const yg = M + fh + 12;
+      // grid das marcas no estilo da seção Projetos do site: miniaturas grandes, cantos arredondados,
+      // nome da marca sobre um degradê escuro; a última casa é "50+ marcas"
+      const yg = M + fh + 11;
       txt(opsS, 'MARCAS QUE EU AJUDEI A CONSTRUIR', M, yg + 2.6, 7.5, 'bold', COR.g3);
-      const colsG = 6, gapG = 3, cel = (W - 2 * M - gapG * (colsG - 1)) / colsG, y0 = yg + 7;
+      const colsG = 4, linhasG = 3, gapG = 4, cel = (W - 2 * M - gapG * (colsG - 1)) / colsG, y0 = yg + 7, raioG = 3.4;
       const minis = (rec && rec.miniaturas) || MINIATURAS.map(() => null);
-      const total = colsG * 3;
+      const total = colsG * linhasG;
       for (let i = 0; i < total; i++) {
         const x = M + (i % colsG) * (cel + gapG), y = y0 + Math.floor(i / colsG) * (cel + gapG);
         if (i === total - 1) {
-          opsS.push({ k: 'rect', x, y, w: cel, h: cel, cor: COR.ink, raio: 2.2 });
-          txt(opsS, '50+', x + 3.6, y + cel - 9.4, 17, 'bold', COR.lima);
-          txt(opsS, 'marcas em vários', x + 3.6, y + cel - 5.2, 6.6, 'normal', COR.branco);
-          txt(opsS, 'segmentos', x + 3.6, y + cel - 2.4, 6.6, 'normal', COR.branco);
-        } else if (minis[i]) { opsS.push({ k: 'img', src: minis[i], x, y, w: cel, h: cel }); opsS.push({ k: 'borda', x, y, w: cel, h: cel, raio: 2.2, cor: COR.g1, w2: 0.3 }); }
-        else opsS.push({ k: 'rect', x, y, w: cel, h: cel, cor: COR.g1, raio: 2.2 });
+          opsS.push({ k: 'rect', x, y, w: cel, h: cel, cor: COR.ink, raio: raioG });
+          txt(opsS, '50+', x + 4.6, y + cel - 14.2, 30, 'bold', COR.lima);
+          txt(opsS, 'marcas em', x + 4.6, y + cel - 8.4, 8, 'bold', COR.branco);
+          txt(opsS, 'vários segmentos', x + 4.6, y + cel - 4.6, 8, 'bold', COR.branco);
+        } else if (minis[i]) { opsS.push({ k: 'img', src: minis[i], x, y, w: cel, h: cel }); opsS.push({ k: 'borda', x, y, w: cel, h: cel, raio: raioG, cor: COR.g1, w2: 0.25 }); }
+        else opsS.push({ k: 'rect', x, y, w: cel, h: cel, cor: COR.g1, raio: raioG });
       }
       const rodS = H - M + 2;
       txt(opsS, f.rodape || 'juniorsturmer.com.br', M, rodS, 8, 'normal', COR.g3);
@@ -496,11 +480,13 @@
 
   // ---------- página Sobre mim: foto e miniaturas (as mesmas do site) ----------
   const FOTO_SOBRE = '/assets/img/junior-sturmer-historia.jpg';
-  const MINIATURAS = ['03-truckpag', '04-allvale', '05-solidcash', '06-dairylog', '07-pcg-colonhesi', '08-beneti-alimentos', '09-american-seguros', '10-acm-pre-moldados', '11-puts-delivery', '12-ascensao-imoveis', '13-forma-ceramicas', '14-gotrucks', '15-brascarga', '16-solari', '17-pet-bico-torto', '18-enilda-store', '19-mato-verde'].map((n2) => `/assets/img/projetos/${n2}.webp`);
+  // as 11 primeiras da seção Projetos do site, na mesma ordem (a 12ª casa do grid é "50+ marcas")
+  const MARCAS = [['03-truckpag', 'TruckPag'], ['04-allvale', 'AllVale'], ['05-solidcash', 'SolidCash'], ['06-dairylog', 'DairyLog'], ['07-pcg-colonhesi', 'PCG Colonhesi'], ['08-beneti-alimentos', 'Beneti Alimentos'], ['09-american-seguros', 'American Seguros'], ['10-acm-pre-moldados', 'ACM Pré-Moldados'], ['11-puts-delivery', 'Puts Delivery'], ['12-ascensao-imoveis', 'Ascensão Imóveis'], ['13-forma-ceramicas', 'Forma Cerâmicas']];
+  const MINIATURAS = MARCAS.map(([arq]) => `/assets/img/projetos/${arq}.webp`);
   const carregarImg = (src) => new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
   // foto recortada em arco (topo em meio círculo), sobre fundo branco, já em JPEG para o PDF
   function fotoEmArco(im) {
-    const k = 12, w = 78 * k, h = 146 * k;
+    const k = 12, w = 70 * k, h = 106 * k;
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
     const ctx = cv.getContext('2d');
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
@@ -512,19 +498,25 @@
     ctx.drawImage(im, sx, (h - dh) / 2, dw, dh);
     return cv.toDataURL('image/jpeg', 0.86);
   }
-  function miniatura(im) {
-    const t = 320, raio = Math.round(t * 2.2 / 26.5);
+  function miniatura(im, nome) {
+    const t = 560, raio = Math.round(t * 3.4 / 40.5);
     const cv = document.createElement('canvas'); cv.width = t; cv.height = t;
     const ctx = cv.getContext('2d');
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, t, t);
     ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(0, 0, t, t, raio); else ctx.rect(0, 0, t, t); ctx.clip();
     ctx.drawImage(im, 0, 0, t, t);
-    return cv.toDataURL('image/jpeg', 0.85);
+    const g = ctx.createLinearGradient(0, t * 0.55, 0, t);
+    g.addColorStop(0, 'rgba(10,10,10,0)'); g.addColorStop(1, 'rgba(10,10,10,0.62)');
+    ctx.fillStyle = g; ctx.fillRect(0, t * 0.55, t, t * 0.45);
+    ctx.fillStyle = '#fff'; ctx.textBaseline = 'alphabetic';
+    ctx.font = `600 ${Math.round(t * 0.058)}px "Painel Sans", "Helvetica Neue", Helvetica, Arial, sans-serif`;
+    ctx.fillText(nome, Math.round(t * 0.075), Math.round(t * 0.905));
+    return cv.toDataURL('image/jpeg', 0.86);
   }
   let RECURSOS = null;
   const recursos = () => (RECURSOS = RECURSOS || Promise.all([carregarImg(FOTO_SOBRE), ...MINIATURAS.map(carregarImg)]).then(([foto, ...minis]) => ({
     foto: foto ? fotoEmArco(foto) : null,
-    miniaturas: minis.map((m) => (m ? miniatura(m) : null)),
+    miniaturas: minis.map((m, i) => (m ? miniatura(m, MARCAS[i][1]) : null)),
   })));
 
   // imagem da capa: recorta no formato A4 (preenchendo a página), reduz e escurece para o texto ler bem
@@ -644,7 +636,7 @@
           <div class="card">
             <div class="pp-sec">Sobre mim <em>página 2</em></div>
             <label class="pp-chk"><input type="checkbox" data-f="incluirSobre"${f.incluirSobre !== false ? ' checked' : ''}> Incluir a página com foto, trajetória e as marcas em que eu trabalhei</label>
-            ${f.incluirSobre !== false ? `${campo('Título', inp('sobreTitulo', SOBRE_TITULO))}${campo('Resumo da trajetória', area('sobreTexto', 6))}<button class="pp-link" type="button" id="pp-sobre-padrao">Voltar ao texto padrão</button>` : ''}
+            ${f.incluirSobre !== false ? `${campo('Título', inp('sobreTitulo', SOBRE_TITULO))}${campo('Resumo da trajetória', area('sobreTexto', 6), '{anos} vira o total de anos desde 2015')}<button class="pp-link" type="button" id="pp-sobre-padrao">Voltar ao texto padrão</button>` : ''}
           </div>
           <div class="card">
             <div class="pp-sec">Escopo</div>

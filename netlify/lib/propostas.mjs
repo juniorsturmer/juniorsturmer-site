@@ -24,11 +24,15 @@ function limpar(d) {
   const capa = String(d.capaImg || '');
   return {
     servico: umDe(d.servico, SERVICOS, 'personalizada'),
+    servicos: (Array.isArray(d.servicos) ? d.servicos : [d.servico]).filter((k, i, a) => SERVICOS.includes(k) && a.indexOf(k) === i).slice(0, 5),
+    incluirSobre: d.incluirSobre !== false,
+    sobreTitulo: txt(d.sobreTitulo, 140),
+    sobreTexto: txt(d.sobreTexto, 1500),
     cliente: txt(d.cliente, 120),
     empresa: txt(d.empresa, 120),
     contatoId: txt(d.contatoId, 60),
     tituloCapa: txt(d.tituloCapa, 60),
-    nomeServico: txt(d.nomeServico, 80),
+    nomeServico: txt(d.nomeServico, 160),
     capaImg: /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(capa) && capa.length <= MAX_CAPA ? capa : '',
     apresentacao: txt(d.apresentacao, 1500),
     itens: txt(d.itens, 3000),
@@ -45,7 +49,7 @@ function limpar(d) {
 }
 
 const resumo = (p) => ({
-  id: p.id, numero: p.numero, servico: p.servico, nomeServico: p.nomeServico, cliente: p.cliente, empresa: p.empresa,
+  id: p.id, numero: p.numero, servico: p.servico, servicos: p.servicos, nomeServico: p.nomeServico, cliente: p.cliente, empresa: p.empresa,
   investimento: p.investimento, data: p.data, validade: p.validade, contatoId: p.contatoId, temCapa: Boolean(p.capaImg),
   criadoTs: p.criadoTs, atualizadoTs: p.atualizadoTs,
 });

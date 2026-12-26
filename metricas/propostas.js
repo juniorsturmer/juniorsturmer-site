@@ -1,6 +1,7 @@
 /* Painel de métricas | Propostas
-   Gerador de proposta comercial: escolhe a solução, preenche (ou não) cliente e empresa, ajusta escopo,
-   investimento, pagamento e prazo, e baixa um PDF A4 único com 2 páginas (capa + escopo).
+   Gerador de proposta comercial: marca uma ou mais soluções (várias viram um só projeto), preenche (ou não)
+   cliente e empresa, ajusta escopo, investimento, pagamento e prazo, e baixa um PDF A4 único com 3 páginas:
+   capa, sobre mim (foto, trajetória e grid das marcas do site; opcional) e proposta.
    O PDF sai do navegador (jsPDF, carregado só quando o editor abre, de /metricas/vendor/, atrás da senha).
    A mesma montagem desenha a prévia na tela e o PDF, então o que aparece é o que sai.
    Dados salvos via /api/painel/propostas/*. */
@@ -95,26 +96,69 @@
   const lembrar = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); } catch (e) { /* sem armazenamento */ } return ''; };
   const hojeYmd = () => ymdLocal(new Date());
 
+  // ---------- mais de uma solução: um só projeto ----------
+  // Ordem lógica do projeto (o que vem antes prepara o que vem depois).
+  const ORDEM_PROJETO = ['diagnostico', 'estrategia', 'identidade', 'experiencias'];
+  const COMBO = {
+    diagnostico: { curto: 'Diagnóstico', grupo: 'Diagnóstico de marca', papel: 'O diagnóstico mostra como a marca é vista hoje, onde perde oportunidade e por onde começar.', fase: 'Diagnóstico: entrevistas e análise de como a marca é vista hoje' },
+    estrategia: { curto: 'Estratégia', grupo: 'Estratégia e posicionamento', papel: 'A estratégia define o que a marca defende, pra quem fala e como se diferencia.', fase: 'Estratégia: posicionamento, proposta de valor e tom de voz' },
+    identidade: { curto: 'Identidade Visual', grupo: 'Identidade visual', papel: 'A identidade visual traduz tudo isso em logo, cores, tipografia e um sistema visual à altura da empresa.', fase: 'Identidade visual: construção do sistema visual, com apresentação de cada etapa' },
+    experiencias: { curto: 'Experiências de Marca', grupo: 'Experiências de marca', papel: 'As experiências levam a marca para eventos, feiras e ações em que o cliente vive a marca na prática.', fase: 'Experiências: conceito e direção criativa das ações de marca' },
+  };
+  const listaE = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} e ${xs[xs.length - 1]}`);
+  const servicosDe = (f) => {
+    const xs = (Array.isArray(f.servicos) && f.servicos.length ? f.servicos : [f.servico || 'identidade']).filter((k) => SOLUCOES[k]);
+    return xs.length ? xs : ['identidade'];
+  };
+  // textos padrão para o conjunto de soluções marcadas
+  function padrao(servicos) {
+    if (servicos.length === 1) { const s = SOLUCOES[servicos[0]]; return { titulo: s.titulo, apresentacao: s.apresentacao, itens: s.itens.join('\n'), etapas: s.etapas.join('\n') }; }
+    const xs = ORDEM_PROJETO.filter((k) => servicos.includes(k));
+    const nomes = xs.map((k) => COMBO[k].curto);
+    const ultimo = xs[xs.length - 1];
+    const titulo = `Projeto de ${listaE(nomes)}${['diagnostico', 'estrategia'].includes(ultimo) ? ' de Marca' : ''}`;
+    const apresentacao = `Um projeto único, em que uma frente prepara a outra. ${xs.map((k) => COMBO[k].papel).join(' ')} Tudo conduzido por mim, do começo ao fim, para que a marca saia coerente em cada ponto de contato.`;
+    // com 3 ou mais frentes, os itens entram só com o título, para a página continuar legível
+    const itens = xs.map((k) => [`# ${COMBO[k].grupo}`, ...SOLUCOES[k].itens.map((it) => (xs.length >= 3 ? it.split(':')[0] : it))].join('\n')).join('\n');
+    const etapas = ['Imersão: mergulho no seu negócio, no seu cliente e no seu mercado', ...xs.map((k) => COMBO[k].fase), 'Entrega: tudo organizado e pronto pra usar, com orientação pra equipe'].join('\n');
+    return { titulo, apresentacao, itens, etapas };
+  }
+
+  const ANO_INICIO = 2015; // começo no design e na construção de marcas
+  const anosDe = (f) => Math.max(1, Number((f.data || hojeYmd()).slice(0, 4)) - ANO_INICIO);
+  const SOBRE_TITULO = 'Aprendi marca construindo negócio.';
+  const SOBRE_TEXTO = 'Sou Junior Sturmer, publicitário e estrategista de marca. Comecei no varejo, aprendi design sozinho e há {anos} anos atuo com design e construção de marcas, passando pela direção de arte em agência. Desde 2019 construo e conduzo o marketing e o branding da TruckPag, fintech que nasceu sem investidor e hoje movimenta mais de R$ 2 bilhões por ano. Hoje levo esse olhar de negócio para empresas de todo o Brasil.';
+
   function novaProposta(servico) {
-    const s = SOLUCOES[servico] || SOLUCOES.identidade;
+    const servicos = [servico || 'identidade'];
+    const d = padrao(servicos);
     return {
-      id: null, numero: '', servico: servico || 'identidade', cliente: '', empresa: '', contatoId: '', sincCrm: true,
-      tituloCapa: 'Proposta', nomeServico: s.titulo, capaImg: '',
-      apresentacao: s.apresentacao, itens: s.itens.join('\n'), etapas: s.etapas.join('\n'), observacao: OBS_PADRAO,
+      id: null, numero: '', servico: servicos[0], servicos, cliente: '', empresa: '', contatoId: '', sincCrm: true,
+      tituloCapa: 'Proposta', nomeServico: d.titulo, capaImg: '',
+      incluirSobre: true, sobreTitulo: SOBRE_TITULO, sobreTexto: SOBRE_TEXTO,
+      apresentacao: d.apresentacao, itens: d.itens, etapas: d.etapas, observacao: OBS_PADRAO,
       investimento: '', pagamento: PAGAMENTOS[0], prazo: '', data: hojeYmd(), validade: 15,
       rodape: lembrar('pp_rodape') || 'juniorsturmer.com.br', instagram: '@juniorsturmer',
     };
   }
-  // trocar de solução só substitui os textos que ainda estão iguais ao padrão da solução anterior
-  function trocarSolucao(nova) {
-    const f = ESTADO.form, ant = SOLUCOES[f.servico], s = SOLUCOES[nova];
-    if (!s || nova === f.servico) return;
-    const igual = (campo, padrao) => !f[campo].trim() || f[campo].trim() === padrao.trim();
-    if (igual('nomeServico', ant.titulo) || igual('nomeServico', ant.nome)) f.nomeServico = s.titulo;
-    if (igual('apresentacao', ant.apresentacao)) f.apresentacao = s.apresentacao;
-    if (igual('itens', ant.itens.join('\n'))) f.itens = s.itens.join('\n');
-    if (igual('etapas', ant.etapas.join('\n'))) f.etapas = s.etapas.join('\n');
-    f.servico = nova;
+  // marcar ou desmarcar uma solução. "Sob medida" não se mistura com as outras.
+  // Só troca os textos que ainda estão iguais ao padrão do conjunto anterior (o que você editou fica).
+  function alternarSolucao(k) {
+    const f = ESTADO.form;
+    const ant = servicosDe(f);
+    let novos;
+    if (k === 'personalizada') novos = ['personalizada'];
+    else if (ant.includes(k)) novos = ant.filter((x) => x !== k);
+    else novos = [...ant.filter((x) => x !== 'personalizada'), k];
+    if (!novos.length) return;
+    novos = ORDEM_SOL.filter((x) => novos.includes(x));
+    const a = padrao(ant), b = padrao(novos);
+    const igual = (campo, pad) => !String(f[campo] || '').trim() || String(f[campo]).trim() === pad.trim();
+    if (igual('nomeServico', a.titulo) || (ant.length === 1 && igual('nomeServico', SOLUCOES[ant[0]].nome))) f.nomeServico = b.titulo;
+    if (igual('apresentacao', a.apresentacao)) f.apresentacao = b.apresentacao;
+    if (igual('itens', a.itens)) f.itens = b.itens;
+    if (igual('etapas', a.etapas)) f.etapas = b.etapas;
+    f.servicos = novos; f.servico = novos[0];
   }
 
   // ---------- formatação ----------
@@ -146,17 +190,17 @@
     const usados = (ESTADO.lista || []).filter((p) => String(p.numero || '').startsWith(`${ano}-`)).map((p) => Number(p.numero.split('-')[1]) || 0);
     return `${ano}-${String((usados.length ? Math.max(...usados) : 0) + 1).padStart(3, '0')}`;
   }
-  const nomeArquivo = (f) => `${['Proposta', f.nomeServico || SOLUCOES[f.servico].titulo, f.empresa || f.cliente].filter(Boolean).join(' ').normalize('NFC').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim()}.pdf`;
+  const nomeArquivo = (f) => `${['Proposta', f.nomeServico || padrao(servicosDe(f)).titulo, f.empresa || f.cliente].filter(Boolean).join(' ').normalize('NFC').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim()}.pdf`;
 
-  // ---------- montagem das 2 páginas (mm, A4 210 x 297) ----------
+  // ---------- montagem das páginas (mm, A4 210 x 297): capa, sobre mim (opcional) e proposta ----------
   // Gera uma lista de operações de desenho. A mesma lista vira a prévia (canvas) e o PDF (jsPDF).
   const W = 210, H = 297, M = 18, PT = 0.352778;
   const COR = { ink: '#0a0a0a', branco: '#ffffff', lima: '#d0ff0d', g1: '#e9e8e4', g2: '#cfcdc8', g3: '#8d8b86', g4: '#5c5b58', g5: '#3a3a37', linhaEscura: '#2e2e2c' };
 
-  function montar(f, med) {
-    const nomeServ = limpa(f.nomeServico || SOLUCOES[f.servico].titulo);
+  function montar(f, med, rec) {
+    const nomeServ = limpa(f.nomeServico || padrao(servicosDe(f)).titulo);
     const para = [f.cliente, f.empresa].map(limpa).filter(Boolean);
-    const ops1 = [], ops2 = [];
+    const ops1 = [], ops2 = [], opsS = [];
     const quebra = (s, tam, est, larg) => { med.setFont('helvetica', est); med.setFontSize(tam); return med.splitTextToSize(limpa(s), larg); };
     const txt = (ops, s, x, y, tam, est, cor, al) => ops.push({ k: 'txt', s: limpa(s), x, y, tam, est: est || 'normal', cor, al: al || 'left' });
     // bloco de texto com topo em y; devolve o y do fim
@@ -188,7 +232,50 @@
     txt(ops1, f.rodape || 'juniorsturmer.com.br', M, H - M - 2, 9, 'normal', COR.g2);
     txt(ops1, mesAno(f.data), W - M, H - M - 2, 9, 'normal', COR.g2, 'right');
 
-    // ----- página 2: escopo, investimento, pagamento e prazo -----
+    // ----- página 2: sobre mim -----
+    // Foto em arco à esquerda (como no site), texto à direita, grid das marcas embaixo.
+    if (f.incluirSobre !== false) {
+      opsS.push({ k: 'rect', x: 0, y: 0, w: W, h: H, cor: COR.branco });
+      const fw = 70, fh = 106;
+      if (rec && rec.foto) opsS.push({ k: 'img', src: rec.foto, x: M, y: M, w: fw, h: fh });
+      else opsS.push({ k: 'rect', x: M, y: M, w: fw, h: fh, cor: COR.g1, raio: 3 });
+      const xr = M + fw + 10, wr = W - M - xr;
+      // título e texto ao lado da foto; reduzem juntos se não couberem na altura dela
+      const sobreTxt = String(f.sobreTexto || '').replace(/\{anos\}/g, String(anosDe(f)));
+      let e = 1, bloc;
+      const montaR = (k) => {
+        const o = [];
+        txt(o, 'SOBRE MIM', xr, M + 2.6, 7.5, 'bold', COR.g3);
+        let y = bloco(o, f.sobreTitulo || SOBRE_TITULO, xr, M + 8, wr, 25 * k, 'bold', COR.ink, 1.1);
+        y = bloco(o, sobreTxt, xr, y + 6, wr, 10.8 * k, 'normal', COR.g4, 1.52);
+        return { o, y };
+      };
+      bloc = montaR(e);
+      while (bloc.y > M + fh && e > 0.7) { e = Math.round((e - 0.04) * 100) / 100; bloc = montaR(e); }
+      opsS.push(...bloc.o);
+      // grid das marcas no estilo da seção Projetos do site: miniaturas grandes, cantos arredondados,
+      // nome da marca sobre um degradê escuro; a última casa é "50+ marcas"
+      const yg = M + fh + 11;
+      txt(opsS, 'MARCAS QUE EU AJUDEI A CONSTRUIR', M, yg + 2.6, 7.5, 'bold', COR.g3);
+      const colsG = 4, linhasG = 3, gapG = 4, cel = (W - 2 * M - gapG * (colsG - 1)) / colsG, y0 = yg + 7, raioG = 3.4;
+      const minis = (rec && rec.miniaturas) || MINIATURAS.map(() => null);
+      const total = colsG * linhasG;
+      for (let i = 0; i < total; i++) {
+        const x = M + (i % colsG) * (cel + gapG), y = y0 + Math.floor(i / colsG) * (cel + gapG);
+        if (i === total - 1) {
+          opsS.push({ k: 'rect', x, y, w: cel, h: cel, cor: COR.ink, raio: raioG });
+          txt(opsS, '50+', x + 4.6, y + cel - 14.2, 30, 'bold', COR.lima);
+          txt(opsS, 'marcas em', x + 4.6, y + cel - 8.4, 8, 'bold', COR.branco);
+          txt(opsS, 'vários segmentos', x + 4.6, y + cel - 4.6, 8, 'bold', COR.branco);
+        } else if (minis[i]) { opsS.push({ k: 'img', src: minis[i], x, y, w: cel, h: cel }); opsS.push({ k: 'borda', x, y, w: cel, h: cel, raio: raioG, cor: COR.g1, w2: 0.25 }); }
+        else opsS.push({ k: 'rect', x, y, w: cel, h: cel, cor: COR.g1, raio: raioG });
+      }
+      const rodS = H - M + 2;
+      txt(opsS, f.rodape || 'juniorsturmer.com.br', M, rodS, 8, 'normal', COR.g3);
+      if (f.instagram) txt(opsS, f.instagram, W / 2, rodS, 8, 'bold', COR.ink, 'center');
+    }
+
+    // ----- última página: escopo, investimento, pagamento e prazo -----
     ops2.push({ k: 'rect', x: 0, y: 0, w: W, h: H, cor: COR.branco });
 
     // caixa preta do fim (investimento, pagamento, prazo): altura pelo conteúdo, colada no rodapé
@@ -233,8 +320,44 @@
       y = yMeta + 9 * s;
       y = bloco(ops, nomeServ, M, y, cw, 22 * s, 'bold', COR.ink, 1.1);
       if (f.apresentacao.trim()) { y += 3.5 * s; y = bloco(ops, f.apresentacao, M, y, cw, 10.5 * s, 'normal', COR.g4, 1.45); }
-      const itens = linhas(f.itens).map(partes);
-      if (itens.length) {
+      const lsItens = linhas(f.itens);
+      const agrupado = lsItens.some((l) => l.startsWith('#'));
+      const itens = lsItens.filter((l) => !l.startsWith('#')).map(partes);
+      if (agrupado && itens.length) {
+        y += 9 * s;
+        txt(ops, 'O QUE ENTRA', M, y + 2.6, 7.5, 'bold', COR.g3);
+        y += 7 * s;
+        const grupos = [];
+        lsItens.forEach((l) => { if (l.startsWith('#')) grupos.push({ nome: l.replace(/^#+\s*/, ''), itens: [] }); else { if (!grupos.length) grupos.push({ nome: '', itens: [] }); grupos[grupos.length - 1].itens.push(partes(l)); } });
+        const gap = 8, iw = (cw - gap) / 2;
+        // desenha um grupo numa coluna; com medir=true só calcula a altura
+        const grupo = (g, x, y0, medir) => {
+          const o = medir ? [] : ops;
+          let yy = y0;
+          if (g.nome) {
+            o.push({ k: 'rect', x, y: yy + 0.6, w: 2.2, h: 2.2, cor: COR.ink });
+            txt(o, g.nome.toUpperCase(), x + 4, yy + 2.75, 8 * Math.max(s, 0.9), 'bold', COR.ink);
+            yy += 5.5 * s;
+            o.push({ k: 'lin', x1: x, y1: yy, x2: x + iw, y2: yy, cor: COR.g1, w: 0.3 });
+            yy += 3 * s;
+          }
+          g.itens.forEach((it) => {
+            const tmp = medir ? [] : o;
+            let yi = bloco(tmp, it[0], x, yy, iw, 10 * s, 'bold', COR.ink, 1.28);
+            if (it[1]) yi = bloco(tmp, it[1], x, yi + 0.4, iw, 9 * s, 'normal', COR.g4, 1.36);
+            yy = yi + 3.2 * s;
+          });
+          return yy - y0;
+        };
+        const colY = [y, y];
+        grupos.forEach((g) => {
+          const c = colY[0] <= colY[1] ? 0 : 1;
+          const alt = grupo(g, M + c * (iw + gap), colY[c], true);
+          grupo(g, M + c * (iw + gap), colY[c], false);
+          colY[c] += alt + 4 * s;
+        });
+        y = Math.max(...colY);
+      } else if (itens.length) {
         y += 9 * s;
         txt(ops, 'O QUE ENTRA', M, y + 2.6, 7.5, 'bold', COR.g3);
         y += 7 * s;
@@ -257,7 +380,7 @@
         y += 4.5 * s;
         txt(ops, 'COMO FUNCIONA', M, y + 2.6, 7.5, 'bold', COR.g3);
         y += 7 * s;
-        const porLinha = Math.min(4, etapas.length), gap = 6, ew = (cw - gap * (porLinha - 1)) / porLinha;
+        const porLinha = etapas.length <= 6 ? etapas.length : 4, gap = etapas.length > 4 ? 4.5 : 6, ew = (cw - gap * (porLinha - 1)) / porLinha;
         for (let r = 0; r < etapas.length; r += porLinha) {
           let yr = y;
           etapas.slice(r, r + porLinha).forEach((et, j) => {
@@ -275,7 +398,7 @@
       return { ops, y };
     }
     let s = 1, r = conteudo(s);
-    while (r.y > limite && s > 0.76) { s = Math.round((s - 0.04) * 100) / 100; r = conteudo(s); }
+    while (r.y > limite && s > 0.78) { s = Math.round((s - 0.04) * 100) / 100; r = conteudo(s); }
     ops2.push(...r.ops);
 
     ops2.push({ k: 'rect', x: M, y: caixaY, w: cw, h: caixaH, cor: COR.ink, raio: 3 });
@@ -287,7 +410,7 @@
     txt(ops2, f.rodape || 'juniorsturmer.com.br', M, rodY, 8, 'normal', COR.g3);
     if (f.instagram) txt(ops2, f.instagram, W / 2, rodY, 8, 'bold', COR.ink, 'center');
     txt(ops2, `Proposta válida até ${dataBR(validadeYmd(f))}`, W - M, rodY, 8, 'normal', COR.g3, 'right');
-    return { paginas: [ops1, ops2], cabe: r.y <= limite, escala: s };
+    return { paginas: opsS.length ? [ops1, opsS, ops2] : [ops1, ops2], cabe: r.y <= limite, escala: s };
   }
 
   // ---------- desenho: canvas (prévia) e jsPDF (arquivo) ----------
@@ -311,6 +434,10 @@
         ctx.fillStyle = o.cor;
         if (o.raio && ctx.roundRect) { ctx.beginPath(); ctx.roundRect(o.x * k, o.y * k, o.w * k, o.h * k, o.raio * k); ctx.fill(); }
         else ctx.fillRect(o.x * k, o.y * k, o.w * k, o.h * k);
+      } else if (o.k === 'borda') {
+        ctx.strokeStyle = o.cor; ctx.lineWidth = Math.max(1, o.w2 * k); ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(o.x * k, o.y * k, o.w * k, o.h * k, o.raio * k); else ctx.rect(o.x * k, o.y * k, o.w * k, o.h * k);
+        ctx.stroke();
       } else if (o.k === 'img') {
         const im = imgs[ii++]; if (im) ctx.drawImage(im, o.x * k, o.y * k, o.w * k, o.h * k);
       } else if (o.k === 'lin') {
@@ -329,6 +456,7 @@
       if (i) doc.addPage('a4', 'portrait');
       for (const o of ops) {
         if (o.k === 'rect') { doc.setFillColor(o.cor); if (o.raio) doc.roundedRect(o.x, o.y, o.w, o.h, o.raio, o.raio, 'F'); else doc.rect(o.x, o.y, o.w, o.h, 'F'); }
+        else if (o.k === 'borda') { doc.setDrawColor(o.cor); doc.setLineWidth(o.w2); doc.roundedRect(o.x, o.y, o.w, o.h, o.raio, o.raio, 'S'); }
         else if (o.k === 'img') doc.addImage(o.src, 'JPEG', o.x, o.y, o.w, o.h, undefined, 'FAST');
         else if (o.k === 'lin') { doc.setDrawColor(o.cor); doc.setLineWidth(o.w); doc.line(o.x1, o.y1, o.x2, o.y2); }
         else if (o.k === 'txt') { doc.setFont('helvetica', o.est); doc.setFontSize(o.tam); doc.setTextColor(o.cor); doc.text(o.s, o.x, o.y, { align: o.al }); }
@@ -349,6 +477,47 @@
       document.head.appendChild(s);
     });
   }
+
+  // ---------- página Sobre mim: foto e miniaturas (as mesmas do site) ----------
+  const FOTO_SOBRE = '/assets/img/junior-sturmer-historia.jpg';
+  // as 11 primeiras da seção Projetos do site, na mesma ordem (a 12ª casa do grid é "50+ marcas")
+  const MARCAS = [['03-truckpag', 'TruckPag'], ['04-allvale', 'AllVale'], ['05-solidcash', 'SolidCash'], ['06-dairylog', 'DairyLog'], ['07-pcg-colonhesi', 'PCG Colonhesi'], ['08-beneti-alimentos', 'Beneti Alimentos'], ['09-american-seguros', 'American Seguros'], ['10-acm-pre-moldados', 'ACM Pré-Moldados'], ['11-puts-delivery', 'Puts Delivery'], ['12-ascensao-imoveis', 'Ascensão Imóveis'], ['13-forma-ceramicas', 'Forma Cerâmicas']];
+  const MINIATURAS = MARCAS.map(([arq]) => `/assets/img/projetos/${arq}.webp`);
+  const carregarImg = (src) => new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
+  // foto recortada em arco (topo em meio círculo), sobre fundo branco, já em JPEG para o PDF
+  function fotoEmArco(im) {
+    const k = 12, w = 70 * k, h = 106 * k;
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+    ctx.beginPath(); ctx.moveTo(0, h); ctx.lineTo(0, w / 2); ctx.arc(w / 2, w / 2, w / 2, Math.PI, 0); ctx.lineTo(w, h); ctx.closePath(); ctx.clip();
+    const esc2 = Math.max(w / im.naturalWidth, h / im.naturalHeight);
+    const dw = im.naturalWidth * esc2, dh = im.naturalHeight * esc2;
+    const fx = 0.46; // a pessoa fica um pouco à esquerda do centro na foto original
+    const sx = Math.min(0, Math.max(w - dw, w / 2 - dw * fx));
+    ctx.drawImage(im, sx, (h - dh) / 2, dw, dh);
+    return cv.toDataURL('image/jpeg', 0.86);
+  }
+  function miniatura(im, nome) {
+    const t = 560, raio = Math.round(t * 3.4 / 40.5);
+    const cv = document.createElement('canvas'); cv.width = t; cv.height = t;
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, t, t);
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(0, 0, t, t, raio); else ctx.rect(0, 0, t, t); ctx.clip();
+    ctx.drawImage(im, 0, 0, t, t);
+    const g = ctx.createLinearGradient(0, t * 0.55, 0, t);
+    g.addColorStop(0, 'rgba(10,10,10,0)'); g.addColorStop(1, 'rgba(10,10,10,0.62)');
+    ctx.fillStyle = g; ctx.fillRect(0, t * 0.55, t, t * 0.45);
+    ctx.fillStyle = '#fff'; ctx.textBaseline = 'alphabetic';
+    ctx.font = `600 ${Math.round(t * 0.058)}px "Painel Sans", "Helvetica Neue", Helvetica, Arial, sans-serif`;
+    ctx.fillText(nome, Math.round(t * 0.075), Math.round(t * 0.905));
+    return cv.toDataURL('image/jpeg', 0.86);
+  }
+  let RECURSOS = null;
+  const recursos = () => (RECURSOS = RECURSOS || Promise.all([carregarImg(FOTO_SOBRE), ...MINIATURAS.map(carregarImg)]).then(([foto, ...minis]) => ({
+    foto: foto ? fotoEmArco(foto) : null,
+    miniaturas: minis.map((m, i) => (m ? miniatura(m, MARCAS[i][1]) : null)),
+  })));
 
   // imagem da capa: recorta no formato A4 (preenchendo a página), reduz e escurece para o texto ler bem
   function prepararCapa(arquivo) {
@@ -417,7 +586,7 @@
       ${!ESTADO.real ? '<div class="callout" style="margin-bottom:16px">Sem conexão com o servidor (teste local). Dá para montar e baixar o PDF, mas nada fica salvo.</div>' : ''}
       ${ESTADO.msg ? `<div class="callout" style="margin-bottom:16px">${esc(ESTADO.msg)}</div>` : ''}
       <div class="crm-topo">
-        <div class="card-s">Capa e escopo em um PDF A4 de 2 páginas, pronto para mandar.</div>
+        <div class="card-s">Capa, sobre mim e proposta em um PDF A4 de 3 páginas, pronto para mandar.</div>
         <button class="btn dark" type="button" id="pp-criar">+ Criar proposta</button>
       </div>
       <div class="card">${corpo}</div>`;
@@ -442,8 +611,9 @@
       <div class="pp-ed">
         <form class="pp-form" id="pp-form" autocomplete="off" onsubmit="return false">
           <div class="card">
-            <div class="pp-sec">Solução</div>
-            <div class="pp-pills" role="radiogroup">${ORDEM_SOL.map((k) => `<button type="button" role="radio" aria-checked="${f.servico === k}" data-sol="${k}">${esc(SOLUCOES[k].nome)}</button>`).join('')}</div>
+            <div class="pp-sec">Soluções <em>marque mais de uma para um projeto integrado</em></div>
+            <div class="pp-pills" role="group">${ORDEM_SOL.map((k) => `<button type="button" role="checkbox" aria-checked="${servicosDe(f).includes(k)}" data-sol="${k}">${servicosDe(f).includes(k) && k !== 'personalizada' ? '<b aria-hidden="true">✓</b> ' : ''}${esc(SOLUCOES[k].nome)}</button>`).join('')}</div>
+            ${servicosDe(f).length > 1 ? `<div class="card-s">Um só projeto: ${esc(listaE(ORDEM_PROJETO.filter((k) => servicosDe(f).includes(k)).map((k) => COMBO[k].grupo.toLowerCase())))}, com escopo e etapas unificados.</div>` : ''}
           </div>
           <div class="card">
             <div class="pp-sec">Cliente <em>opcional</em></div>
@@ -453,7 +623,7 @@
           </div>
           <div class="card">
             <div class="pp-sec">Capa</div>
-            <div class="pp-2">${campo('Título', inp('tituloCapa', 'Proposta'))}${campo('Nome do projeto', inp('nomeServico', SOLUCOES[f.servico].titulo))}</div>
+            <div class="pp-2">${campo('Título', inp('tituloCapa', 'Proposta'))}${campo('Nome do projeto', inp('nomeServico', padrao(servicosDe(f)).titulo))}</div>
             <div class="pp-capa">
               ${f.capaImg ? `<img src="${f.capaImg}" alt="Imagem da capa">` : '<span class="pp-capa-v">Sem imagem: capa preta</span>'}
               <div class="acoes">
@@ -464,12 +634,17 @@
             <div class="card-s">Opcional. A imagem preenche a página e ganha um escurecido para o título ler bem.</div>
           </div>
           <div class="card">
+            <div class="pp-sec">Sobre mim <em>página 2</em></div>
+            <label class="pp-chk"><input type="checkbox" data-f="incluirSobre"${f.incluirSobre !== false ? ' checked' : ''}> Incluir a página com foto, trajetória e as marcas em que eu trabalhei</label>
+            ${f.incluirSobre !== false ? `${campo('Título', inp('sobreTitulo', SOBRE_TITULO))}${campo('Resumo da trajetória', area('sobreTexto', 6), '{anos} vira o total de anos desde 2015')}<button class="pp-link" type="button" id="pp-sobre-padrao">Voltar ao texto padrão</button>` : ''}
+          </div>
+          <div class="card">
             <div class="pp-sec">Escopo</div>
             ${campo('Apresentação', area('apresentacao', 5))}
-            ${campo('O que entra', area('itens', 6, 'Logo e variações: versões para cada uso'), 'um por linha, "Título: descrição"')}
+            ${campo('O que entra', area('itens', 6, 'Logo e variações: versões para cada uso'), 'um por linha, "Título: descrição". Linha com # vira grupo')}
             ${campo('Como funciona', area('etapas', 4, 'Imersão: mergulho no negócio'), 'uma etapa por linha')}
             ${campo('Observação', inp('observacao', OBS_PADRAO))}
-            ${f.servico !== 'personalizada' ? '<button class="pp-link" type="button" id="pp-restaurar">Voltar ao texto padrão da solução</button>' : ''}
+            ${!servicosDe(f).includes('personalizada') ? '<button class="pp-link" type="button" id="pp-restaurar">Voltar ao texto padrão</button>' : ''}
           </div>
           <div class="card">
             <div class="pp-sec">Investimento, pagamento e prazo</div>
@@ -482,8 +657,6 @@
         </form>
         <div class="pp-prev-col">
           <div class="pp-prev" id="pp-prev">
-            <div class="pp-pag"><canvas id="pp-c1" aria-label="Página 1, capa"></canvas><span>1 · Capa</span></div>
-            <div class="pp-pag"><canvas id="pp-c2" aria-label="Página 2, escopo"></canvas><span>2 · Escopo e investimento</span></div>
           </div>
           <div class="callout pp-aviso" id="pp-aviso" hidden></div>
         </div>
@@ -491,7 +664,7 @@
   }
 
   P.VIEWS.propostas = {
-    nome: 'Propostas', ico: 'proposta', sub: 'Gerador de proposta comercial em PDF: capa e escopo, só para você.',
+    nome: 'Propostas', ico: 'proposta', sub: 'Gerador de proposta comercial em PDF: capa, sobre mim e proposta, só para você.',
     html() {
       if (ESTADO.lista === null && !ESTADO.carregando) carregarLista();
       return ESTADO.modo === 'editor' && ESTADO.form ? telaEditor() : telaLista();
@@ -501,18 +674,23 @@
   // ---------- prévia ----------
   let tPrev = null;
   async function atualizarPrevia() {
-    const c1 = $('#pp-c1'), c2 = $('#pp-c2');
-    if (!c1 || !c2 || !ESTADO.form) return;
-    try { await carregarJsPdf(); } catch (e) { const av = $('#pp-aviso'); if (av) { av.hidden = false; av.textContent = `Prévia indisponível: ${e.message}. Recarregue a página.`; } return; }
-    const L = montar(ESTADO.form, medidor());
+    const box = $('#pp-prev');
+    if (!box || !ESTADO.form) return;
+    let rec = null;
+    try { await carregarJsPdf(); rec = await recursos(); } catch (e) { const av = $('#pp-aviso'); if (av) { av.hidden = false; av.textContent = `Prévia indisponível: ${e.message}. Recarregue a página.`; } return; }
+    const L = montar(ESTADO.form, medidor(), rec);
     ESTADO.cabe = L.cabe;
-    await desenharCanvas(c1, L.paginas[0]);
-    await desenharCanvas(c2, L.paginas[1]);
+    const nomes = L.paginas.length === 3 ? ['Capa', 'Sobre mim', 'Proposta'] : ['Capa', 'Proposta'];
+    if (box.children.length !== L.paginas.length) {
+      box.innerHTML = nomes.map((nm, i) => `<div class="pp-pag"><canvas aria-label="Página ${i + 1}, ${nm}"></canvas><span>${i + 1} · ${nm}</span></div>`).join('');
+    }
+    const cvs = box.querySelectorAll('canvas');
+    for (let i = 0; i < L.paginas.length; i++) await desenharCanvas(cvs[i], L.paginas[i]);
     const av = $('#pp-aviso');
     if (av) {
       av.hidden = L.cabe && L.escala === 1;
-      av.innerHTML = !L.cabe ? '<b>O escopo passou do espaço da página 2.</b>Encurte a apresentação, os itens ou as etapas para caber tudo.'
-        : L.escala < 1 ? `<b>Texto reduzido para caber.</b>A página 2 está em ${Math.round(L.escala * 100)}% do tamanho normal. Se preferir letra maior, encurte um pouco o escopo.` : '';
+      av.innerHTML = !L.cabe ? '<b>O escopo passou do espaço da página da proposta.</b>Encurte a apresentação, os itens ou as etapas para caber tudo.'
+        : L.escala < 1 ? `<b>Texto reduzido para caber.</b>A página da proposta está em ${Math.round(L.escala * 100)}% do tamanho normal. Se preferir letra maior, encurte um pouco o escopo.` : '';
     }
   }
   const agendarPrevia = () => { clearTimeout(tPrev); tPrev = setTimeout(atualizarPrevia, 180); };
@@ -545,7 +723,7 @@
   }
   async function baixar(form) {
     await carregarJsPdf();
-    const L = montar(form, medidor());
+    const L = montar(form, medidor(), await recursos());
     gerarPdf(L.paginas, form).save(nomeArquivo(form));
     return L;
   }
@@ -591,15 +769,18 @@
         if (ct) { ESTADO.form.cliente = ct.nome || ''; ESTADO.form.empresa = ct.empresa || ''; }
         P.redesenhar(); return;
       }
+      if (kf === 'incluirSobre') { P.redesenhar(); return; }
       agendarPrevia();
     });
     form.addEventListener('change', (e) => { const el = e.target.closest('select[data-f], input[type=checkbox][data-f]'); if (el && el.dataset.f !== 'contatoId') { ESTADO.form[el.dataset.f] = el.type === 'checkbox' ? el.checked : el.value; agendarPrevia(); } });
-    form.querySelectorAll('[data-sol]').forEach((b) => b.addEventListener('click', () => { trocarSolucao(b.dataset.sol); P.redesenhar(); }));
+    form.querySelectorAll('[data-sol]').forEach((b) => b.addEventListener('click', () => { alternarSolucao(b.dataset.sol); P.redesenhar(); }));
+    const sobreP = $('#pp-sobre-padrao');
+    if (sobreP) sobreP.addEventListener('click', () => { Object.assign(ESTADO.form, { sobreTitulo: SOBRE_TITULO, sobreTexto: SOBRE_TEXTO }); P.redesenhar(); });
     form.querySelectorAll('[data-pag]').forEach((b) => b.addEventListener('click', () => { ESTADO.form.pagamento = b.dataset.pag; const i2 = form.querySelector('[data-f=pagamento]'); if (i2) i2.value = b.dataset.pag; agendarPrevia(); }));
     const rest = $('#pp-restaurar');
     if (rest) rest.addEventListener('click', () => {
-      const s = SOLUCOES[ESTADO.form.servico];
-      Object.assign(ESTADO.form, { nomeServico: s.titulo, apresentacao: s.apresentacao, itens: s.itens.join('\n'), etapas: s.etapas.join('\n'), observacao: OBS_PADRAO });
+      const d = padrao(servicosDe(ESTADO.form));
+      Object.assign(ESTADO.form, { nomeServico: d.titulo, apresentacao: d.apresentacao, itens: d.itens, etapas: d.etapas, observacao: OBS_PADRAO });
       P.redesenhar();
     });
     const capa = $('#pp-capa');
@@ -632,5 +813,5 @@
     window.scrollTo(0, 0);
   });
   let tRes;
-  window.addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(() => { if ($('#pp-c1')) atualizarPrevia(); }, 200); });
+  window.addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(() => { if ($('#pp-prev')) atualizarPrevia(); }, 200); });
 })();

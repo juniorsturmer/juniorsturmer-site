@@ -1,0 +1,14 @@
+{
+  "segmento": "Nome do segmento",
+  "titulo": ["Quem fundou", "essas [marcas]?"],
+  "itens": [
+    { "nome": ["Fundador 1"], "marca": "MARCA", "ano": 1900, "fotos": ["fundador-1.png"], "logo": "marca.svg" },
+    { "nome": ["Fundador 2", "e Fundador 3"], "marca": "MARCA", "ano": 1900, "fotos": ["fundador-2.png", "fundador-3.png"], "logo": "marca.svg" },
+    { "nome": ["Fundador 4"], "marca": "MARCA", "ano": 1900, "fotos": ["fundador-4.png"], "logo": "marca.svg" },
+    { "nome": ["Fundador 5", "e Fundador 6"], "marca": "MARCA", "ano": 1900, "fotos": ["fundador-5.png", "fundador-6.png"], "logo": "marca.svg" },
+    { "nome": ["Fundador 7", "e Fundador 8"], "marca": "MARCA", "ano": 1900, "fotos": ["fundador-7.png", "fundador-8.png"], "logo": "marca.svg" },
+    { "nome": ["Fundador 9", "e Fundador 10"], "marca": "MARCA", "ano": 1900, "fotos": ["fundador-9.png", "fundador-10.png"], "logo": "marca.svg" },
+    { "nome": ["Fundador 11"], "marca": "MARCA", "ano": 1900, "fotos": ["fundador-11.png"], "logo": "marca.svg" },
+    { "nome": ["Fundador 12"], "marca": "MARCA", "ano": 1900, "fotos": ["fundador-12.png"], "logo": "marca.svg" }
+  ]
+}

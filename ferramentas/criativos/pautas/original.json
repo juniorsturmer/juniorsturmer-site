@@ -1,0 +1,98 @@
+{
+  "segmento": "Original (aferição do template)",
+  "itens": [
+    {
+      "nome": [
+        "Phil Knight"
+      ],
+      "marca": "NIKE",
+      "ano": 1964,
+      "fotoPronta": "original-nike.png",
+      "logo": "nike.svg",
+      "cor": "#000",
+      "escalaLogo": 0.9
+    },
+    {
+      "nome": [
+        "Steve Jobs",
+        "e Steve Wozniak"
+      ],
+      "marca": "APPLE",
+      "ano": 1976,
+      "fotoPronta": "original-apple.png",
+      "logo": "apple.svg",
+      "dupla": true,
+      "cor": "#000",
+      "escalaLogo": 0.88
+    },
+    {
+      "nome": [
+        "John Pemberton"
+      ],
+      "marca": "COCA-COLA",
+      "ano": 1886,
+      "fotoPronta": "original-coca-cola.png",
+      "logo": "coca-cola.svg",
+      "cor": "#E60012",
+      "escalaLogo": 1.09
+    },
+    {
+      "nome": [
+        "Richard e Maurice",
+        "McDonald"
+      ],
+      "marca": "McDONALD’S",
+      "ano": 1940,
+      "fotoPronta": "original-mcdonalds.png",
+      "logo": "mcdonalds.svg",
+      "dupla": true,
+      "cor": "#FFBC0D",
+      "escalaLogo": 1.2
+    },
+    {
+      "nome": [
+        "Reed Hastings",
+        "e Marc Randolph"
+      ],
+      "marca": "NETFLIX",
+      "ano": 1997,
+      "fotoPronta": "original-netflix.png",
+      "logo": "netflix.svg",
+      "dupla": true,
+      "cor": "#E50914"
+    },
+    {
+      "nome": [
+        "Daniel Ek e",
+        "Martin Lorentzon"
+      ],
+      "marca": "SPOTIFY",
+      "ano": 2006,
+      "fotoPronta": "original-spotify.png",
+      "logo": "spotify.svg",
+      "dupla": true,
+      "cor": "#1ED760"
+    },
+    {
+      "nome": [
+        "David Vélez"
+      ],
+      "marca": "NUBANK",
+      "ano": 2013,
+      "fotoPronta": "original-nubank.png",
+      "logo": "nubank.svg",
+      "cor": "#7500B4",
+      "escalaLogo": 0.92
+    },
+    {
+      "nome": [
+        "Luiz Seabra"
+      ],
+      "marca": "NATURA",
+      "ano": 1969,
+      "fotoPronta": "original-natura.png",
+      "logo": "natura.png",
+      "escalaLogo": 1.17
+    }
+  ]
+}

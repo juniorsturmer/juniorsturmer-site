@@ -155,7 +155,6 @@
 
   function montar(f, med) {
     const nomeServ = limpa(f.nomeServico || SOLUCOES[f.servico].nome);
-    const numero = numeroDe(f);
     const para = [f.cliente, f.empresa].map(limpa).filter(Boolean);
     const ops1 = [], ops2 = [];
     const quebra = (s, tam, est, larg) => { med.setFont('helvetica', est); med.setFontSize(tam); return med.splitTextToSize(limpa(s), larg); };
@@ -173,7 +172,6 @@
     else ops1.push({ k: 'rect', x: 0, y: 0, w: W, h: H, cor: COR.ink });
     ops1.push({ k: 'rect', x: M, y: M + 0.4, w: 3.2, h: 3.2, cor: COR.lima });
     txt(ops1, 'Junior Sturmer', M + 6, M + 3.3, 11, 'bold', COR.branco);
-    txt(ops1, `Nº ${numero}`, W - M, M + 3.3, 9, 'normal', COR.g2, 'right');
     let tamTit = 46;
     if (quebra(nomeServ, tamTit, 'bold', W - 2 * M).length > 2) tamTit = 38;
     const lsTit = quebra(f.tituloCapa || 'Proposta', tamTit, 'normal', W - 2 * M);
@@ -192,9 +190,6 @@
 
     // ----- página 2: escopo, investimento, pagamento e prazo -----
     ops2.push({ k: 'rect', x: 0, y: 0, w: W, h: H, cor: COR.branco });
-    txt(ops2, 'Junior Sturmer', M, M + 3, 9, 'bold', COR.ink);
-    txt(ops2, `Proposta Nº ${numero} · ${nomeServ}`, W - M, M + 3, 9, 'normal', COR.g4, 'right');
-    ops2.push({ k: 'lin', x1: M, y1: M + 7, x2: W - M, y2: M + 7, cor: COR.g1, w: 0.3 });
 
     // caixa preta do fim (investimento, pagamento, prazo): altura pelo conteúdo, colada no rodapé
     const cw = W - 2 * M, pad = 8;
@@ -219,7 +214,7 @@
     // conteúdo do meio, com redução automática de escala se não couber
     function conteudo(s) {
       const ops = [];
-      let y = M + 15;
+      let y = M + 2;
       const meta = [];
       if (para.length) meta.push(['PARA', para.join('\n')]);
       meta.push(['DATA', dataBR(f.data)], ['VÁLIDA ATÉ', dataBR(validadeYmd(f))]);

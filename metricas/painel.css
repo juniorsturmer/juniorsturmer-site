@@ -742,3 +742,9 @@ small.crm-prazo { display: block; white-space: normal; }
   .pp-prev { grid-template-columns: 1fr 1fr; max-height: none; overflow: visible; }
 }
 @media (max-width: 520px) { .pp-2 { grid-template-columns: 1fr; } .pp-prev { grid-template-columns: 1fr; } }
+/* botão "+ Nova proposta" no menu lateral */
+.nav-nova { display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; margin-bottom: 10px; border-radius: 12px; background: var(--acc); color: var(--black); font-size: 14px; font-weight: 700; text-decoration: none; transition: transform .15s ease, box-shadow .15s ease; }
+.nav-nova span { font-size: 19px; font-weight: 700; line-height: 1; margin-top: -2px; }
+.nav-nova:hover { box-shadow: 0 0 0 3px rgba(208, 255, 13, .35); }
+.nav-nova:active { transform: scale(.98); }
+@media (max-width: 860px) { .nav-nova { width: 100%; margin-bottom: 6px; } }

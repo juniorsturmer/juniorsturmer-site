@@ -623,6 +623,14 @@
     });
     atualizarPrevia();
   });
+  // botão verde "+ Nova proposta" do menu lateral: abre o editor com uma proposta em branco
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('#nav-nova-proposta'); if (!b) return;
+    e.preventDefault();
+    ESTADO.form = novaProposta('identidade'); ESTADO.modo = 'editor'; ESTADO.msg = '';
+    if (location.hash === '#/propostas') P.redesenhar(); else location.hash = '#/propostas';
+    window.scrollTo(0, 0);
+  });
   let tRes;
   window.addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(() => { if ($('#pp-c1')) atualizarPrevia(); }, 200); });
 })();

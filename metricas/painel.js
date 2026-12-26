@@ -1681,7 +1681,7 @@
   // ---------- navegação ----------
   // menu lateral: Visão geral no topo e a lista com o CRM junto das outras áreas
   function montarMenu() {
-    const ORDEM = ['crm', 'site', 'seo', 'blog', 'instagram', 'linkedin', 'presenca'];
+    const ORDEM = ['crm', 'propostas', 'site', 'seo', 'blog', 'instagram', 'linkedin', 'presenca'];
     const lista = [...ORDEM.filter((k) => VIEWS[k]), ...Object.keys(VIEWS).filter((k) => k !== 'geral' && !ORDEM.includes(k))].filter((k) => !VIEWS[k].oculto);
     const item = (k) => `<a class="nav-i" href="#/${k}" data-v="${k}">${ico(VIEWS[k].ico)}${VIEWS[k].nome}${k === 'crm' ? '<em class="nav-bolha" id="nav-crm-bolha" hidden></em>' : ''}</a>`;
     $('#nav').innerHTML = `${item('geral')}<div class="side-sec nav-sec">Métricas</div>${lista.map(item).join('')}`;

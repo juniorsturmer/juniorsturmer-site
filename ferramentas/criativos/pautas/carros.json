@@ -1,0 +1,140 @@
+{
+  "segmento": "Marcas de carro",
+  "itens": [
+    {
+      "nome": [
+        "Henry Ford"
+      ],
+      "marca": "FORD",
+      "ano": 1903,
+      "fotos": [
+        "henry-ford.png"
+      ],
+      "logo": "ford.png",
+      "ajustes": [
+        {
+          "x": -6
+        }
+      ]
+    },
+    {
+      "nome": [
+        "Louis Chevrolet",
+        "e William Durant"
+      ],
+      "marca": "CHEVROLET",
+      "ano": 1911,
+      "fotos": [
+        "louis-chevrolet.png",
+        "william-durant.png"
+      ],
+      "logo": "chevrolet.png",
+      "escalaLogo": 0.86,
+      "ajustes": [
+        {
+          "escala": 1.05,
+          "x": -2
+        },
+        {
+          "escala": 1.05,
+          "x": -6
+        }
+      ]
+    },
+    {
+      "nome": [
+        "Enzo Ferrari"
+      ],
+      "marca": "FERRARI",
+      "ano": 1947,
+      "fotos": [
+        "enzo-ferrari.png"
+      ],
+      "logo": "ferrari.png",
+      "ajustes": [
+        {
+          "x": 8
+        }
+      ]
+    },
+    {
+      "nome": [
+        "Charles Rolls",
+        "e Henry Royce"
+      ],
+      "marca": "ROLLS-ROYCE",
+      "ano": 1904,
+      "fotos": [
+        "charles-rolls.png",
+        "henry-royce.png"
+      ],
+      "logo": "rolls-royce.png",
+      "ajustes": [
+        {
+          "escala": 1.05,
+          "x": 2
+        },
+        {
+          "escala": 1.05,
+          "x": -9
+        }
+      ]
+    },
+    {
+      "nome": [
+        "Carl Benz",
+        "e Gottlieb Daimler"
+      ],
+      "marca": "MERCEDES-BENZ",
+      "ano": 1926,
+      "fotos": [
+        "carl-benz.png",
+        "gottlieb-daimler.png"
+      ],
+      "logo": "mercedes-benz.png",
+      "ajustes": [
+        {
+          "escala": 1.05
+        },
+        {
+          "escala": 1.05,
+          "x": -3
+        }
+      ]
+    },
+    {
+      "nome": [
+        "Ferruccio Lamborghini"
+      ],
+      "marca": "LAMBORGHINI",
+      "ano": 1963,
+      "fotos": [
+        "ferruccio-lamborghini.png"
+      ],
+      "logo": "lamborghini.png"
+    },
+    {
+      "nome": [
+        "Kiichiro Toyoda"
+      ],
+      "marca": "TOYOTA",
+      "ano": 1937,
+      "fotos": [
+        "kiichiro-toyoda.png"
+      ],
+      "logo": "toyota.png"
+    },
+    {
+      "nome": [
+        "Wang Chuanfu"
+      ],
+      "marca": "BYD",
+      "ano": 1995,
+      "fotos": [
+        "wang-chuanfu.png"
+      ],
+      "logo": "byd.png",
+      "escalaLogo": 0.85
+    }
+  ]
+}

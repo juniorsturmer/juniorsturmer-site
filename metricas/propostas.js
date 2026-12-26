@@ -236,7 +236,7 @@
     // Foto em arco à esquerda (como no site), texto à direita, grid das marcas embaixo.
     if (f.incluirSobre !== false) {
       opsS.push({ k: 'rect', x: 0, y: 0, w: W, h: H, cor: COR.branco });
-      const fw = 70, fh = 106;
+      const fw = 76, fh = 148;
       if (rec && rec.foto) opsS.push({ k: 'img', src: rec.foto, x: M, y: M, w: fw, h: fh });
       else opsS.push({ k: 'rect', x: M, y: M, w: fw, h: fh, cor: COR.g1, raio: 3 });
       const xr = M + fw + 10, wr = W - M - xr;
@@ -246,27 +246,29 @@
       const montaR = (k) => {
         const o = [];
         txt(o, 'SOBRE MIM', xr, M + 2.6, 7.5, 'bold', COR.g3);
-        let y = bloco(o, f.sobreTitulo || SOBRE_TITULO, xr, M + 8, wr, 25 * k, 'bold', COR.ink, 1.1);
+        let y = bloco(o, f.sobreTitulo || SOBRE_TITULO, xr, M + 8, wr, 23 * k, 'bold', COR.ink, 1.1);
         y = bloco(o, sobreTxt, xr, y + 6, wr, 10.8 * k, 'normal', COR.g4, 1.52);
         return { o, y };
       };
       bloc = montaR(e);
       while (bloc.y > M + fh && e > 0.7) { e = Math.round((e - 0.04) * 100) / 100; bloc = montaR(e); }
-      opsS.push(...bloc.o);
+      // bloco de texto centralizado na altura da foto
+      const desloc = Math.max(0, (M + fh - bloc.y) / 2);
+      opsS.push(...bloc.o.map((o) => ({ ...o, y: o.y + desloc })));
       // grid das marcas no estilo da seção Projetos do site: miniaturas grandes, cantos arredondados,
       // nome da marca sobre um degradê escuro; a última casa é "50+ marcas"
       const yg = M + fh + 11;
       txt(opsS, 'MARCAS QUE EU AJUDEI A CONSTRUIR', M, yg + 2.6, 7.5, 'bold', COR.g3);
-      const colsG = 4, linhasG = 3, gapG = 4, cel = (W - 2 * M - gapG * (colsG - 1)) / colsG, y0 = yg + 7, raioG = 3.4;
+      const colsG = 6, linhasG = 3, gapG = 3, cel = (W - 2 * M - gapG * (colsG - 1)) / colsG, y0 = yg + 7, raioG = 2.6;
       const minis = (rec && rec.miniaturas) || MINIATURAS.map(() => null);
       const total = colsG * linhasG;
       for (let i = 0; i < total; i++) {
         const x = M + (i % colsG) * (cel + gapG), y = y0 + Math.floor(i / colsG) * (cel + gapG);
         if (i === total - 1) {
           opsS.push({ k: 'rect', x, y, w: cel, h: cel, cor: COR.ink, raio: raioG });
-          txt(opsS, '50+', x + 4.6, y + cel - 14.2, 30, 'bold', COR.lima);
-          txt(opsS, 'marcas em', x + 4.6, y + cel - 8.4, 8, 'bold', COR.branco);
-          txt(opsS, 'vários segmentos', x + 4.6, y + cel - 4.6, 8, 'bold', COR.branco);
+          txt(opsS, '50+', x + 2.6, y + cel - 9.6, 20, 'bold', COR.lima);
+          txt(opsS, 'marcas em', x + 2.6, y + cel - 5.6, 6.2, 'bold', COR.branco);
+          txt(opsS, 'vários segmentos', x + 2.6, y + cel - 2.7, 6.2, 'bold', COR.branco);
         } else if (minis[i]) { opsS.push({ k: 'img', src: minis[i], x, y, w: cel, h: cel }); opsS.push({ k: 'borda', x, y, w: cel, h: cel, raio: raioG, cor: COR.g1, w2: 0.25 }); }
         else opsS.push({ k: 'rect', x, y, w: cel, h: cel, cor: COR.g1, raio: raioG });
       }
@@ -480,13 +482,13 @@
 
   // ---------- página Sobre mim: foto e miniaturas (as mesmas do site) ----------
   const FOTO_SOBRE = '/assets/img/junior-sturmer-historia.jpg';
-  // as 11 primeiras da seção Projetos do site, na mesma ordem (a 12ª casa do grid é "50+ marcas")
-  const MARCAS = [['03-truckpag', 'TruckPag'], ['04-allvale', 'AllVale'], ['05-solidcash', 'SolidCash'], ['06-dairylog', 'DairyLog'], ['07-pcg-colonhesi', 'PCG Colonhesi'], ['08-beneti-alimentos', 'Beneti Alimentos'], ['09-american-seguros', 'American Seguros'], ['10-acm-pre-moldados', 'ACM Pré-Moldados'], ['11-puts-delivery', 'Puts Delivery'], ['12-ascensao-imoveis', 'Ascensão Imóveis'], ['13-forma-ceramicas', 'Forma Cerâmicas']];
+  // portfólio completo da seção Projetos do site, na mesma ordem (a última casa do grid é "50+ marcas")
+  const MARCAS = [['03-truckpag', 'TruckPag'], ['04-allvale', 'AllVale'], ['05-solidcash', 'SolidCash'], ['06-dairylog', 'DairyLog'], ['07-pcg-colonhesi', 'PCG Colonhesi'], ['08-beneti-alimentos', 'Beneti Alimentos'], ['09-american-seguros', 'American Seguros'], ['10-acm-pre-moldados', 'ACM Pré-Moldados'], ['11-puts-delivery', 'Puts Delivery'], ['12-ascensao-imoveis', 'Ascensão Imóveis'], ['13-forma-ceramicas', 'Forma Cerâmicas'], ['14-gotrucks', 'GoTrucks'], ['15-brascarga', 'BrasCarga'], ['16-solari', 'Solari'], ['17-pet-bico-torto', 'Pet Bico Torto'], ['18-enilda-store', 'Enilda Store'], ['19-mato-verde', 'Mato Verde']];
   const MINIATURAS = MARCAS.map(([arq]) => `/assets/img/projetos/${arq}.webp`);
   const carregarImg = (src) => new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
   // foto recortada em arco (topo em meio círculo), sobre fundo branco, já em JPEG para o PDF
   function fotoEmArco(im) {
-    const k = 12, w = 70 * k, h = 106 * k;
+    const k = 12, w = 76 * k, h = 148 * k;
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
     const ctx = cv.getContext('2d');
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
@@ -499,18 +501,18 @@
     return cv.toDataURL('image/jpeg', 0.86);
   }
   function miniatura(im, nome) {
-    const t = 560, raio = Math.round(t * 3.4 / 40.5);
+    const t = 420, raio = Math.round(t * 2.6 / 26.5);
     const cv = document.createElement('canvas'); cv.width = t; cv.height = t;
     const ctx = cv.getContext('2d');
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, t, t);
     ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(0, 0, t, t, raio); else ctx.rect(0, 0, t, t); ctx.clip();
     ctx.drawImage(im, 0, 0, t, t);
-    const g = ctx.createLinearGradient(0, t * 0.55, 0, t);
+    const g = ctx.createLinearGradient(0, t * 0.5, 0, t);
     g.addColorStop(0, 'rgba(10,10,10,0)'); g.addColorStop(1, 'rgba(10,10,10,0.62)');
-    ctx.fillStyle = g; ctx.fillRect(0, t * 0.55, t, t * 0.45);
+    ctx.fillStyle = g; ctx.fillRect(0, t * 0.5, t, t * 0.5);
     ctx.fillStyle = '#fff'; ctx.textBaseline = 'alphabetic';
-    ctx.font = `600 ${Math.round(t * 0.058)}px "Painel Sans", "Helvetica Neue", Helvetica, Arial, sans-serif`;
-    ctx.fillText(nome, Math.round(t * 0.075), Math.round(t * 0.905));
+    ctx.font = `600 ${Math.round(t * 0.078)}px "Painel Sans", "Helvetica Neue", Helvetica, Arial, sans-serif`;
+    ctx.fillText(nome, Math.round(t * 0.085), Math.round(t * 0.9));
     return cv.toDataURL('image/jpeg', 0.86);
   }
   let RECURSOS = null;

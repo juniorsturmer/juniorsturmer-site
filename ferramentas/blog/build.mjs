@@ -748,6 +748,12 @@ if (fs.existsSync(painelDir)) {
     fs.mkdirSync(ocrDir, { recursive: true });
     arquivosOcr.forEach(([de, para]) => fs.copyFileSync(de, path.join(ocrDir, para)));
   } else console.warn('[painel] arquivos do Tesseract.js não encontrados; a leitura de prints no navegador fica indisponível');
+  // gerador de PDF das propostas (jsPDF), carregado só quando o editor de proposta abre
+  const jspdf = nm('jspdf', 'dist', 'jspdf.umd.min.js');
+  if (fs.existsSync(jspdf)) {
+    fs.mkdirSync(path.join(painelDir, 'vendor'), { recursive: true });
+    fs.copyFileSync(jspdf, path.join(painelDir, 'vendor', 'jspdf.umd.min.js'));
+  } else console.warn('[painel] jsPDF não encontrado; o download das propostas em PDF fica indisponível');
 }
 
 const llmsFile = path.join(OUT, 'llms.txt');

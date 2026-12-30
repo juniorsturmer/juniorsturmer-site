@@ -305,6 +305,60 @@ export async function registrarFormulario(payload) {
   return registrarLinha(deFormulario(dados, criadoEm), chave, 'formulario', criadoIso.getTime());
 }
 
+// ---------- entrada pelo diagnóstico Nível da Marca (/niveldamarca/) ----------
+// O mesmo WhatsApp não vira contato repetido: o novo resultado entra como anotação no contato que já existe.
+const soFone = (v) => String(v || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
+const PORTE_NIVEL = { 'Até 10': 'pequena', '11 a 50': 'pequena', '51 a 200': 'media' };
+export async function registrarNivel(payload) {
+  const d = payload && payload.data ? payload.data : {};
+  const criado = payload && payload.created_at ? new Date(payload.created_at) : new Date();
+  const ts = criado.getTime();
+  const criadoEm = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(criado);
+  const conversa = d.pedido === 'conversa';
+  const chave = `nivel|${txt(d.resposta, 40) || (payload && payload.id) || ts}${conversa ? '|conversa' : ''}`;
+  const fone = soFone(d.whatsapp);
+  if (!txt(d.nome) && !txt(d.empresa)) return { vazio: true };
+  const { contatos } = await lerTudo();
+  const todos = Object.values(contatos);
+  if (todos.some((c) => (c.origens || []).includes(chave))) return { duplicado: true };
+
+  const resumo = `Nível da Marca: ${txt(d.indice, 3)} de 100 (${txt(d.etapa, 40)}). ${txt(d.retrato, 80)}. Prioridades: ${txt(d.prioridades, 120)}.`;
+  const nota = `${resumo}\nPontos: ${txt(d.pilares, 200)}\nInstagram: ${txt(d.instagram, 80) || 'não informado'}\nEmpresa com ${txt(d.porte, 30)} pessoas\n\n${txtLongo(d.respostas, 1500)}`;
+  let c = fone.length >= 10 ? todos.find((x) => soFone(x.whatsapp) === fone) : null;
+  const existente = Boolean(c);
+  if (!c) {
+    c = novoContato({ entrada: 'formulario', criadoEm, criadoTs: ts, idioma: 'pt', origens: [] });
+    aplicar(c, {
+      nome: d.nome, empresa: d.empresa, whatsapp: d.whatsapp, cargo: d.cargo, segmento: d.segmento, site: d.site,
+      porte: PORTE_NIVEL[d.porte] || (d.porte ? 'grande' : ''), servicos: 'diagnostico', momento: d.momento, mensagem: resumo,
+      decisor: ['Sócio ou fundador', 'CEO ou presidente', 'Diretoria'].includes(d.cargo) ? 'sim' : '',
+    });
+    c.origemTecnica = txt(d.origem_tecnica, 200);
+    c.paginaEntrada = txt(d.pagina_entrada, 200);
+    const [artId, ...artTit] = String(d.ultimo_artigo || '').split(' | ');
+    c.ultimoArtigo = artId ? { id: txt(artId, 160), titulo: txt(artTit.join(' | '), 200) } : null;
+    const canal = classificarCanal(c.origemTecnica);
+    c.canal = ['', 'outro'].includes(canal) ? '' : canal;
+    c.tarefas = [{ id: novoId(), titulo: 'Falar do Nível da Marca no WhatsApp', tipo: 'whatsapp', data: criadoEm, feita: false, auto: true }];
+    contatos[c.id] = c;
+  }
+  c.origens = [...(c.origens || []), chave];
+  c.tags = [...new Set([...(c.tags || []), 'nível da marca', ...(conversa ? ['pediu conversa'] : [])])].slice(0, 12);
+  c.notas = c.notas || [];
+  const jaTemResultado = c.origens.includes(chave.replace('|conversa', '')) && conversa;
+  if (!jaTemResultado) c.notas.unshift({ ts, texto: nota, auto: true });
+  if (conversa) {
+    c.notas.unshift({ ts: ts + 1, texto: 'Pediu pra conversar sobre o resultado do Nível da Marca', auto: true });
+    c.tarefas = (c.tarefas || []).filter((t) => t.feita || t.titulo !== 'Falar do Nível da Marca no WhatsApp');
+    c.tarefas.push({ id: novoId(), titulo: 'Chamar no WhatsApp: pediu conversa sobre o Nível da Marca', tipo: 'whatsapp', data: criadoEm, feita: false, auto: true });
+  } else if (existente && !(c.tarefas || []).some((t) => !t.feita)) {
+    (c.tarefas = c.tarefas || []).push({ id: novoId(), titulo: 'Falar do Nível da Marca no WhatsApp', tipo: 'whatsapp', data: criadoEm, feita: false, auto: true });
+  }
+  c.atualizadoTs = Date.now();
+  await gravar(contatos);
+  return { id: c.id, existente };
+}
+
 async function registrarLinha(base, chave, entrada, ts) {
   const { contatos } = await lerTudo();
   if (Object.values(contatos).some((c) => (c.origens || []).includes(chave))) return { duplicado: true };

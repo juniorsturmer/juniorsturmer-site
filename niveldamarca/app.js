@@ -148,14 +148,19 @@ async function envia(pedido) {
     pilares: PILARES.map((p, i) => `${p.n} ${R.s[i]}`).join(', '), prioridades: R.ordem.slice(0, 3).map(i => PILARES[i].n).join(', '),
     respostas: PERGUNTAS.map((_, n) => frase(n)).join('\n'), ...origem
   });
-  for (let t = 0; t < 3; t++) {
-    try {
-      const r = await fetch('/niveldamarca/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: corpo.toString(), keepalive: true });
-      if (r.ok) return true;
-    } catch {}
-    await new Promise(x => setTimeout(x, 1500 * (t + 1)));
-  }
-  return false;
+  const manda = async (url, vezes) => {
+    for (let t = 0; t < vezes; t++) {
+      try {
+        const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: corpo.toString(), keepalive: true });
+        if (r.ok) return true;
+      } catch {}
+      await new Promise(x => setTimeout(x, 1500 * (t + 1)));
+    }
+    return false;
+  };
+  // Primeiro o CRM, que só responde ok com o contato gravado. Depois a cópia no Netlify, que também entra no CRM se a primeira falhar.
+  const direto = await manda('/api/nivel-da-marca', 3), copia = manda('/niveldamarca/', 2);
+  return direto || copia;
 }
 
 $('form').onsubmit = v => {
@@ -233,9 +238,9 @@ function resultado() {
   rel = calcula();
   const R = rel, T = textos(), [nn, , nd] = ETAPAS[R.nv], f = PILARES[R.fraco];
   const zap = encodeURIComponent(`Nível da Marca: ${R.emp}\n\nÍndice de maturidade: ${R.nota} de 100 (${nn})\nRetrato: ${R.tipo[1]}\n${T.gargalo}.\n\nPor onde começar:\n${T.ordem.map((p, i) => `${i + 1}. ${PILARES[p].faz}`).join('\n')}\n\nFaça o da sua marca: https://${LINK}`);
-  const venda = !!HOTMART && !e.ex, topo = R.nota === 100, prox = ETAPAS[R.nv + 1], falta = (prox ? prox[1] : 100) - R.nota, pt = n => n === 1 ? '1 ponto' : `${n} pontos`;
+  const venda = !!HOTMART, topo = R.nota === 100, prox = ETAPAS[R.nv + 1], falta = (prox ? prox[1] : 100) - R.nota, pt = n => n === 1 ? '1 ponto' : `${n} pontos`;
   const chama = topo ? 'Sua marca chegou ao topo. O trabalho agora é não sair dele.' : prox ? `Sua marca está a ${pt(falta)} da próxima etapa.` : `Sua marca está a ${pt(falta)} do topo do índice.`;
-  const cta = e.ex ? 'Descobrir o nível da minha marca' : topo ? 'Manter minha marca no topo' : 'Elevar minha marca';
+  const cta = topo ? 'Manter minha marca no topo' : 'Elevar minha marca';
   const acoes = `<div class="ac"><a class="z" href="https://wa.me/?text=${zap}" target="_blank" rel="noopener">Mandar no WhatsApp</a><button data-a="pdf">Salvar PDF</button><button data-a="png">Salvar imagem</button></div>`;
   const alt = [R.nota, ...R.degraus], base = Math.max(0, R.nota - 2 * (R.sim - R.nota)), h = v => 12 + (v - base) / (R.sim - base || 1) * 168;
   $('res').innerHTML = `
@@ -262,23 +267,55 @@ ${topo ? '' : '<p class="leg">Simulação: a mesma conta do índice, com esses t
 ${venda ? `<div class="livro" aria-hidden="true"><div class="pag"></div><div class="pag"></div><div class="cp2"><span>Manual<br>prático<br>de marca</span><svg viewBox="0 0 330 176">${ticks(41)}</svg><small>Junior Sturmer</small></div></div>` : '<div style="height:34px"></div>'}
 <div class="troca"><div class="cab"><span>Se ficar como está</span><span>${venda ? 'Com o manual' : 'O caminho'}</span></div>${T.ordem.map(p => `<div><p>${R.s[p] >= 70 ? PILARES[p].topo : PILARES[p].risco}</p><p>${PILARES[p].cap[0].toUpperCase() + PILARES[p].cap.slice(1)}</p></div>`).join('')}</div>
 ${venda ? `<div class="oferta"><div class="preco"><b>${PRECO}</b><span>Pagamento único<br>Começa pelos seus três pontos</span></div><button class="go buy" data-a="manual">${cta}${seta}</button></div>`
-  : e.ex ? `<div class="oferta"><button class="go buy" data-a="refaz">${cta}${seta}</button></div>`
   : `<div class="oferta" id="oferta"><p class="lead">Eu te chamo no WhatsApp e mostro como aplicar isso na sua empresa.</p><button class="go buy" data-a="chamar">${cta}${seta}</button></div>`}
 </div></section>
 
 <section class="sec claro"><div class="w"><h2>Mande pra quem <span>decide com você</span></h2>${acoes}${venda ? `<p style="margin-top:26px;text-align:center">Prefere olhar isso comigo? <button data-a="chamar" style="text-decoration:underline;font-weight:700">Me chame no WhatsApp</button></p>` : ''}<p class="leg" style="text-align:center">O diagnóstico parte só do que você respondeu. <button data-a="refaz" style="text-decoration:underline">Fazer de novo</button></p></div></section>
-<div id="fixo" class="dark"><div class="w"><button class="go buy" data-a="${venda ? 'manual' : e.ex ? 'refaz' : 'oferta'}"><span>${cta}<small>${[e.ex ? 'Leva 2 minutos' : topo ? 'Sua marca em 100' : `Próxima meta: ${R.sim}`, venda ? PRECO : ''].filter(Boolean).join(' · ')}</small></span>${seta}</button></div></div>`;
+<div id="fixo" class="dark"><div class="w"><button class="go buy" data-a="${venda ? 'manual' : 'oferta'}"><span>${cta}<small>${[topo ? 'Sua marca em 100' : `Próxima meta: ${R.sim}`, venda ? PRECO : ''].filter(Boolean).join(' · ')}</small></span>${seta}</button></div></div>`;
   // O botão fixo entra depois da abertura e some enquanto a oferta está na tela
   let cima = true, oferta = false;
   const ve = new IntersectionObserver(x => { for (const k of x) k.target.id === 'topoR' ? cima = k.isIntersecting : oferta = k.isIntersecting; $('fixo')?.classList.toggle('on', !cima && !oferta); }, { threshold: 0 });
   ve.observe($('topoR')); ve.observe($('manual'));
   arco($('arcoR'), R.nota, 'de 100');
   mostra('res');
-  mede(e.ex ? 'nivel_exemplo' : 'nivel_resultado', { indice: R.nota, etapa: ETAPAS[R.nv][0] });
+  mede('nivel_resultado', { indice: R.nota, etapa: ETAPAS[R.nv][0] });
 }
+// ---------- pop-up do manual, depois de baixar ou mandar o diagnóstico ----------
+const popVisto = () => { try { return sessionStorage.getItem('nivel_popup') === '1'; } catch { return popVisto.v; } };
+const popMarca = () => { popVisto.v = true; try { sessionStorage.setItem('nivel_popup', '1'); } catch {} };
+function abrePop() {
+  const p = $('pop');
+  if (popVisto() || p.open || e.tela !== 'res') return;
+  const venda = !!HOTMART, R = rel, certo = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+  p.innerHTML = `<button class="x" data-x aria-label="Fechar"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
+<div class="pg"><div class="pc"><div class="livro" aria-hidden="true"><div class="pag"></div><div class="pag"></div><div class="cp2"><span>Manual<br>prático<br>de marca</span><svg viewBox="0 0 330 176">${ticks(41)}</svg><small>Junior Sturmer</small></div></div></div>
+<div class="pt2"><h2 id="popT">${R.nota === 100 ? 'Diagnóstico salvo. Agora mantenha a marca no topo.' : `Diagnóstico salvo. Agora leve a marca de ${R.nota} pra ${R.sim}.`}</h2>
+<p>O diagnóstico mostra o quê. O manual mostra como, e o seu começa por aqui:</p>
+<ul>${R.ordem.slice(0, 3).map(i => `<li>${certo}${PILARES[i].cap[0].toUpperCase() + PILARES[i].cap.slice(1)}</li>`).join('')}</ul>
+${venda ? `<div class="preco"><b>${PRECO}</b><span>Pagamento único</span></div>` : ''}<button class="go buy" data-pop>${venda ? 'Quero o manual' : 'Quero ser avisado'}${seta}</button>
+<p class="leg">${venda ? 'Você vai pra página de pagamento da Hotmart.' : 'O manual está em preparação. Eu te aviso no WhatsApp quando sair.'}</p></div></div>`;
+  p.showModal();
+  mede('nivel_popup', { acao: 'abriu' });
+}
+$('pop').addEventListener('close', popMarca);
+$('pop').onclick = async v => {
+  if (v.target === $('pop') || v.target.closest('[data-x]')) { mede('nivel_popup', { acao: 'fechou' }); $('pop').close(); return; }
+  const b = v.target.closest('[data-pop]');
+  if (!b) return;
+  mede('nivel_popup', { acao: HOTMART ? 'comprar' : 'avisar' });
+  popMarca();
+  if (HOTMART) { window.open(HOTMART, '_blank', 'noopener'); $('pop').close(); return; }
+  b.disabled = true;
+  const ok = await envia('manual'), m = document.createElement('p');
+  m.className = 'ok'; m.setAttribute('role', 'status');
+  m.textContent = ok ? 'Anotado. Você vai ser um dos primeiros a saber.' : 'Não consegui anotar agora. Tente de novo daqui a pouco.';
+  $('pop').querySelector('.pt2 > .leg')?.remove();
+  b.replaceWith(m);
+};
 let some;
 function avisa(t) { $('msg').textContent = t; $('msg').hidden = false; clearTimeout(some); some = setTimeout(() => $('msg').hidden = true, 5000); }
 $('res').onclick = async v => {
+  if (v.target.closest('a.z')) { mede('nivel_acao', { acao: 'whatsapp' }); setTimeout(abrePop, 900); return; }
   const a = v.target.closest('[data-a]')?.dataset.a;
   if (!a || !['pdf', 'png', 'manual', 'oferta', 'chamar', 'refaz'].includes(a)) return;
   mede('nivel_acao', { acao: a });
@@ -301,6 +338,7 @@ $('res').onclick = async v => {
     const data = a === 'pdf' ? pdf() : await png(), u = URL.createObjectURL(data), l = document.createElement('a');
     l.href = u; l.download = 'nivel-da-marca.' + a; document.body.append(l); l.click(); l.remove();
     setTimeout(() => URL.revokeObjectURL(u), 20000);
+    setTimeout(abrePop, 900);
   } catch (x) { avisa('Não deu pra salvar agora. Tente de novo.'); console.log(x); }
 };
 
@@ -334,52 +372,142 @@ function png() {
   return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(Error('png')), 'image/png'));
 }
 
+// PDF em 3 páginas A4, com botões que abrem no navegador
+const SITE = 'https://juniorsturmer.com.br', UTM = '?utm_source=pdf&utm_medium=niveldamarca';
 function pdf() {
-  const d = new jspdf.jsPDF({ unit: 'mm', format: 'a4' }), R = rel, T = textos(), M = 20, L = 170;
-  let y = 0;
-  const cabe = h => { if (y + h > 276) { d.addPage(); y = 24; } };
-  const tx = (t, tam, { b = 0, cor = '#0a0a0a', dep = 2, larg = L, x = M } = {}) => {
-    d.setFont('helvetica', b ? 'bold' : 'normal').setFontSize(tam).setTextColor(cor);
-    const ls = d.splitTextToSize(t, larg), a = tam * .3528 * (tam > 18 ? 1.12 : 1.42);
-    for (const l of ls) { cabe(a); d.text(l, x, y); y += a; }
-    y += dep;
-  };
-  const tit = (t, h = 40) => { y += 7; cabe(h); tx(t, 17, { b: 1, dep: 2 }); };
-  d.setFillColor('#0a0a0a').rect(0, 0, 210, 84, 'F');
-  y = 22; tx(`Índice de maturidade da marca · ${R.emp}`, 11, { cor: '#cfcdc8', dep: 7 });
-  tx(ETAPAS[R.nv][0], 34, { b: 1, cor: '#ffffff', dep: -5 });
-  tx(ETAPAS[R.nv][2], 11, { cor: '#cfcdc8' });
-  d.setFont('helvetica', 'bold').setFontSize(50).setTextColor('#d0ff0d').text(String(R.nota), M, 73);
-  y = 62; tx(R.tipo[1], 14, { b: 1, cor: '#ffffff', x: 62, larg: 128, dep: 0 }); tx(R.tipo[2], 11, { cor: '#cfcdc8', x: 62, larg: 128 });
-  y = 88; tit('O que as suas respostas mostram'); T.leitura.forEach(p => tx(p, 10.5));
-  tit('Os seis pontos da marca');
+  const d = new jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true }), R = rel, T = textos(), M = 18, L = 174, K = '#0a0a0a', C = '#5c5b58', V = '#d0ff0d', P = '#f6f5f2';
+  const linhas = (t, tam, larg, b) => { d.setFont('helvetica', b ? 'bold' : 'normal').setFontSize(tam); return d.splitTextToSize(t, larg); };
+  const alt = (tam, e = 1.38) => tam * .3528 * e;
+  const tx = (t, x, y, tam, { b = 0, cor = K, larg = L, e = 1.38, al = 'left' } = {}) => { const ls = linhas(t, tam, larg, b); d.setTextColor(cor); ls.forEach((l, i) => d.text(l, x, y + i * alt(tam, e), { align: al })); return y + ls.length * alt(tam, e); };
+  const cx = (x, y, w, h, cor, r = 4) => d.setFillColor(cor).roundedRect(x, y, w, h, r, r, 'F');
+  const botao = (t, x, y, w, url, forte) => { cx(x, y, w, 11, forte ? V : '#262626', 5.5); d.setFont('helvetica', 'bold').setFontSize(10).setTextColor(forte ? K : '#ffffff').text(t, x + w / 2, y + 6.9, { align: 'center' }); d.link(x, y, w, 11, { url }); };
+  const oferta = HOTMART ? ['Quero o manual prático de marca', HOTMART] : ['Conversar com o Junior', SITE + '/contato/' + UTM];
+
+  // ---------- página 1: índice e retrato
+  d.setFillColor(K).rect(0, 0, 210, 142, 'F');
+  // nome com a mesma letra do site
+  { const c = document.createElement('canvas'), g = c.getContext('2d'), F = '700 96px "Helvetica Neue LT Std","HelveticaNeue-CondensedBold","Helvetica Neue Condensed Bold",Archivo,"Arial Narrow",sans-serif';
+    const pinta = () => { g.font = F; try { g.fontStretch = 'extra-condensed'; } catch {} };
+    pinta(); c.width = Math.ceil(g.measureText('JUNIOR STURMER').width) + 8; c.height = 110; pinta();
+    g.fillStyle = '#0a0a0a'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#ffffff'; g.fillText('JUNIOR STURMER', 2, 90);
+    d.addImage(c.toDataURL('image/png'), 'PNG', M, 14.2, 7 * c.width / c.height, 7); }
+  tx('Nível da Marca', M + L, 20, 10, { cor: '#cfcdc8', al: 'right' });
+  tx(`Índice de maturidade da marca ${R.emp}`, 105, 34, 12, { cor: '#cfcdc8', al: 'center' });
+  d.setLineCap('round').setLineWidth(1.75);
+  for (let i = 0; i < 41; i++) { const a = Math.PI * (1 - i / 40), c = Math.cos(a), k = Math.sin(a); d.setDrawColor(i < Math.round(R.nota * .41) ? V : '#333333').line(105 + 34 * c, 86 - 34 * k, 105 + 44 * c, 86 - 44 * k); }
+  tx(String(R.nota), 105, 83, 58, { b: 1, cor: '#ffffff', al: 'center' });
+  tx(ETAPAS[R.nv][0], 105, 101, 27, { b: 1, cor: '#ffffff', al: 'center' });
+  tx(ETAPAS[R.nv][2], 105, 109, 10.5, { cor: '#cfcdc8', larg: 124, al: 'center' });
+  ETAPAS.forEach((x, i) => { const w = 41.2, px = M + i * (w + 3); cx(px, 124, w, 2, i <= R.nv ? V : '#333333', 1); tx(x[0], px + w / 2, 131.5, 9, { b: i === R.nv, cor: i === R.nv ? '#ffffff' : '#8d8b86', al: 'center' }); });
+  let y = tx(R.tipo[1], M, 159, 21, { b: 1, larg: 88, e: 1.1 });
+  y = tx(R.tipo[2], M, y + 2, 11.5, { cor: C, larg: 86 });
+  // radar
+  const pos = (i, v) => { const a = -Math.PI / 2 + i * Math.PI / 3; return [158 + Math.cos(a) * v * .3, 182 + Math.sin(a) * v * .3]; };
+  const pol = (f, est) => { const p = PILARES.map((_, i) => pos(i, f(i))); d.lines(p.slice(1).map((q, i) => [q[0] - p[i][0], q[1] - p[i][1]]), p[0][0], p[0][1], [1, 1], est, true); };
+  d.setLineWidth(.2).setDrawColor('#cfcdc8'); [25, 50, 75, 100].forEach(v => pol(() => v, 'S'));
+  d.setLineWidth(.8).setDrawColor(K).setFillColor(V); pol(i => Math.max(5, R.s[i]), 'FD');
+  PILARES.forEach((p, i) => { const [px, py] = pos(i, 112); tx(p.n.replace(' percebido', ''), px, py + (i === 3 ? 2.5 : 1), 8.5, { al: i % 3 ? (i < 3 ? 'left' : 'right') : 'center' }); });
+  y = Math.max(y + 6, 228);
+  const col = (L - 8) / 2, blocos = T.leitura;
+  tx('O que as suas respostas mostram', M, y, 14, { b: 1 }); y += 7.5;
+  const a1 = tx(blocos[0], M, y, 10.4, { cor: C, larg: col }) + 1.6; tx(blocos[1], M, a1, 10.4, { cor: C, larg: col });
+  const a2 = tx(blocos[2], M + col + 8, y, 10.4, { cor: C, larg: col }) + 1.6; tx(blocos[3], M + col + 8, a2, 10.4, { cor: C, larg: col });
+
+  // ---------- página 2: os seis pontos
+  d.addPage();
+  tx('Os seis pontos da sua marca', M, 28, 22, { b: 1 });
+  y = 38;
   PILARES.forEach((p, i) => {
-    const [fx, k] = faixa(R.s[i]); cabe(19);
-    d.setFont('helvetica', 'bold').setFontSize(11).setTextColor('#0a0a0a').text(p.n, M, y);
-    d.text(`${R.s[i]} · ${fx}`, M + L, y, { align: 'right' });
-    d.setFillColor('#e9e8e4').rect(M, y + 2, L, 2, 'F'); d.setFillColor('#0a0a0a').rect(M, y + 2, Math.max(3, L * R.s[i] / 100), 2, 'F');
-    y += 9; tx(p[k], 10, { cor: '#5c5b58', dep: 4 });
+    const [fx, k] = faixa(R.s[i]), h = 25.5;
+    cx(M, y, L, h, P);
+    tx(String(R.s[i]), M + 14, y + 14.5, 23, { b: 1, al: 'center' }); tx(fx, M + 14, y + 20.5, 7.5, { cor: C, al: 'center' });
+    tx(p.n, M + 32, y + 8.5, 12.5, { b: 1 });
+    d.setFillColor('#dddbd5').roundedRect(M + 78, y + 5.9, L - 85, 2.2, 1.1, 1.1, 'F'); d.setFillColor(K).roundedRect(M + 78, y + 5.9, Math.max(3, (L - 85) * R.s[i] / 100), 2.2, 1.1, 1.1, 'F');
+    tx(p[k], M + 32, y + 14.4, 9.6, { cor: K, larg: L - 40 });
+    d.setFont('helvetica', 'bold').setFontSize(8.6).setTextColor(C).text('Pra acompanhar:', M + 32, y + 20.6);
+    tx(p.numero, M + 58.5, y + 20.6, 8.6, { cor: C, larg: L - 62 });
+    y += h + 3;
   });
-  tit(T.gargalo, 50); T.provas.forEach(p => tx('Sua resposta: ' + p, 10.5, { b: 1 })); tx(PILARES[R.fraco].custo, 10.5);
-  tit('O que aparece quando eu cruzo tudo'); R.cruza.forEach(c => { cabe(26); tx(c[1], 12, { b: 1, dep: 0 }); tx(c[2], 10.5, { dep: 4 }); });
-  tit('Por onde eu começaria', 50); T.ordem.forEach((p, i) => { cabe(14); tx(`${i + 1}. ${PILARES[p].n}`, 12, { b: 1, dep: 0 }); tx(PILARES[p].faz, 10.5, { dep: 3 }); });
-  y += 2; tx('Este diagnóstico parte só do que você respondeu. Uma análise completa também ouve clientes, equipe e mercado.', 9, { cor: '#5c5b58' });
-  y += 1; if (R.sim > R.nota) tx(`Simulação: com esses três pontos em um nível forte, o índice iria de ${R.nota} pra ${R.sim}.`, 10.5, { b: 1, dep: 3 }); cabe(30); d.setFillColor('#0a0a0a').rect(M, y, L, 30, 'F'); y += 11;
-  tx(HOTMART ? MANUAL : 'Quer ajuda pra aplicar?', 15, { b: 1, cor: '#d0ff0d', x: M + 8, larg: 154, dep: 0 }); tx(HOTMART ? 'O passo a passo pra elevar o índice, começando pelos seus três pontos.' : 'Fale comigo em juniorsturmer.com.br/contato', 10.5, { cor: '#ffffff', x: M + 8, larg: 154 });
-  const n = d.getNumberOfPages();
-  for (let i = 1; i <= n; i++) { d.setPage(i).setFont('helvetica', 'normal').setFontSize(9).setTextColor('#5c5b58').text('Junior Sturmer · juniorsturmer.com.br', M, 288); d.text(`${i} de ${n}`, M + L, 288, { align: 'right' }); }
+  const f = PILARES[R.fraco]; y += 3;
+  const cinza = R.s[R.fraco] >= 70 ? f.topo + '. ' + f.f : f.custo;
+  cx(M, y, L, 21 + linhas(T.gargalo, 16, L - 18, 1).length * alt(16, 1.15) + linhas(cinza, 10.5, L - 18).length * alt(10.5) + T.provas.reduce((t, p) => t + linhas(p, 10.5, L - 24, 1).length * alt(10.5) + 1.2, 0), K, 6);
+  let z = tx(T.gargalo, M + 9, y + 13, 16, { b: 1, cor: '#ffffff', larg: L - 18, e: 1.15 }) + 1.5;
+  z = tx(cinza, M + 9, z, 10.5, { cor: '#cfcdc8', larg: L - 18 }) + 2.5;
+  T.provas.forEach(p => { d.setFillColor(V).circle(M + 10.2, z - 1.1, 1.1, 'F'); z = tx(p, M + 14, z, 10.5, { b: 1, cor: '#ffffff', larg: L - 24 }) + 1.2; });
+
+  // ---------- página 3: leitura cruzada, plano e contatos
+  d.addPage();
+  tx('O que aparece quando eu cruzo tudo', M, 26, 18, { b: 1 });
+  const n = R.cruza.length, cw = n > 1 ? (L - 6) / 2 : L;
+  const hs = R.cruza.map(c => 17 + linhas(c[1], 11.5, cw - 14, 1).length * alt(11.5, 1.2) + linhas(c[2], 9.2, cw - 14).length * alt(9.2)), ch = Math.max(...hs);
+  R.cruza.forEach((c, i) => { const px = M + i * (cw + 6); cx(px, 32, cw, ch, P); const q = tx(c[1], px + 7, 41, 11.5, { b: 1, larg: cw - 14, e: 1.2 }) + 1.5; tx(c[2], px + 7, q, 9.2, { cor: C, larg: cw - 14 }); });
+  y = 32 + ch + 15;
+  tx(R.nota === 100 ? 'Os três pontos que eu protegeria primeiro' : `Três passos pra ir de ${R.nota} pra ${R.sim}`, M, y, 18, { b: 1 }); y += 6;
+  T.ordem.forEach((p, i) => {
+    const q = PILARES[p], w = L - 34, t1 = linhas(q.faz, 9.6, w), t2 = linhas(q.semana, 9.6, w - 21), h = 16 + (t1.length + t2.length) * alt(9.6) + 1.5;
+    cx(M, y, L, h, P); cx(M + 6, y + 6, 15, 15, i === 2 && R.nota < 100 ? V : K, 4);
+    tx(String(R.nota === 100 ? i + 1 : R.degraus[i]), M + 13.5, y + 15.6, 15, { b: 1, cor: i === 2 && R.nota < 100 ? K : '#ffffff', al: 'center' });
+    tx(q.n, M + 27, y + 9.4, 12.5, { b: 1 });
+    const e1 = tx(q.faz, M + 27, y + 15, 9.6, { cor: C, larg: w }) + 1.5;
+    d.setFont('helvetica', 'bold').setFontSize(9.6).setTextColor(K).text('Nesta semana:', M + 27, e1); tx(q.semana, M + 52, e1, 9.6, { larg: w - 25 });
+    y += h + 3;
+  });
+  if (R.nota < 100) tx('Simulação: a mesma conta do índice, com esses três pontos em um nível forte.', M, y + 2, 8, { cor: C });
+  y = 224;
+  d.setFillColor(K).rect(0, y, 210, 73, 'F');
+  tx(HOTMART ? 'O diagnóstico mostra o quê. O manual mostra como.' : 'Quer ajuda pra tirar isso do papel?', M, y + 14, 17, { b: 1, cor: '#ffffff' });
+  tx(HOTMART ? `Manual prático de marca, ${PRECO}. O passo a passo dos seus três pontos.` : 'Me chame e a gente olha o seu resultado junto.', M, y + 21, 10.5, { cor: '#cfcdc8' });
+  botao(oferta[0], M, y + 27, L, oferta[1], 1);
+  const bw = (L - 9) / 4;
+  [['Site', SITE + '/' + UTM], ['Instagram', 'https://www.instagram.com/juniorsturmer/'], ['LinkedIn', 'https://www.linkedin.com/in/juniorsturmer/'], ['Fazer de novo', SITE + '/niveldamarca/' + UTM]].forEach(([t, u], i) => botao(t, M + i * (bw + 3), y + 41, bw, u));
+  tx('Este diagnóstico parte só do que você respondeu. Uma análise completa também ouve clientes, equipe e mercado.', M, y + 60, 8, { cor: '#a9a7a2' });
+  const tot = d.getNumberOfPages();
+  for (let i = 1; i <= tot; i++) { d.setPage(i); const cor = i === tot ? '#a9a7a2' : C; tx('juniorsturmer.com.br', M, 290, 8.5, { cor }); d.link(M, 286, 34, 6, { url: SITE + '/' + UTM }); tx('@juniorsturmer', 105, 290, 8.5, { cor, al: 'center' }); d.link(92, 286, 26, 6, { url: 'https://www.instagram.com/juniorsturmer/' }); tx(`${i} de ${tot}`, M + L, 290, 8.5, { cor, al: 'right' }); }
+  d.setProperties({ title: 'Nível da Marca: ' + R.emp, author: 'Junior Sturmer' });
   return d.output('blob');
 }
 
-$('exemplo').onclick = () => {
-  e = { tela: 'res', i: 0, mom: 2, r: [1, 2, 1, 2, [0, 2, 3], 1, 1, 2, 1, 3, 1, 1], perf: { seg: 'Serviços', tam: '11 a 50', pap: 'Marketing' }, c: { emp: 'Exemplo' }, ex: 1, t0: 0, seg: 0, v: 5 };
-  resultado();
-};
 // Página de entrada
-arco($('arcoEx'), 50, 'Em estruturação');
-$('minEx').innerHTML = PILARES.map((p, i) => `<div class="${i === 5 ? 'l' : ''}">${p.n}<i style="--v:${[50, 50, 50, 50, 67, 33][i]}%"></i><span>${[50, 50, 50, 50, 67, 33][i]}</span></div>`).join('');
+arco($('arcoEx'), 0, 'de 100');
+$('arcoEx').classList.add('tr3');
+$('arcoEx').querySelector('b').textContent = '?';
+$('minEx').innerHTML = PILARES.map((p, i) => `<div>${p.n}<i style="--v:${[58, 42, 66, 50, 74, 38][i]}%"></i><span>?</span></div>`).join('');
 $('seis').innerHTML = PILARES.map(p => `<div><h3>${p.n}</h3><p>${p.q}</p></div>`).join('');
-$('logos').innerHTML = [0, 1].map(k => LOGOS.map(l => `<img src="img/${l[0]}.webp" width="400" height="400" alt="${k ? '' : 'Identidade visual ' + l[1]}">`).join('')).join('');
+// Setas do carrossel: o mesmo comportamento da Home (assets/v2.js)
+var wrap = document.querySelector('.rows-wrap');
+if (wrap && document.getAnimations) {
+  var anims = function () {
+    var out = [];
+    wrap.querySelectorAll('.row').forEach(function (r) { r.getAnimations().forEach(function (a) { out.push(a); }); });
+    return out;
+  };
+  var rate = 1, target = 1, raf = null, timer = null;
+  var step = function () {
+    rate += (target - rate) * 0.12;
+    if (Math.abs(target - rate) < 0.02) rate = target;
+    anims().forEach(function (a) { a.playbackRate = rate; });
+    raf = rate === target ? null : requestAnimationFrame(step);
+  };
+  var go = function (t) { target = t; if (!raf) raf = requestAnimationFrame(step); };
+  wrap.querySelectorAll('.rw-btn').forEach(function (b) {
+    var dir = parseFloat(b.getAttribute('data-dir'));
+    var holding = false;
+    b.addEventListener('pointerdown', function (e) {
+      holding = true; b.classList.add('held'); clearTimeout(timer); go(dir * 9);
+    });
+    var release = function () {
+      if (!holding) return;
+      holding = false; b.classList.remove('held');
+      clearTimeout(timer); timer = setTimeout(function () { go(1); }, 500);
+    };
+    b.addEventListener('pointerup', release);
+    b.addEventListener('pointerleave', release);
+    b.addEventListener('pointercancel', release);
+    b.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); clearTimeout(timer); go(dir * 9); timer = setTimeout(function () { go(1); }, 700); }
+    });
+  });
+}
 document.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => { e.i = 0; pergunta(); });
 const io = new IntersectionObserver(x => $('cola').classList.toggle('on', e.tela === 'ini' && !x[0].isIntersecting && x[0].boundingClientRect.top < 0));
 io.observe($('ops0'));

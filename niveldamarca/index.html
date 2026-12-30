@@ -52,7 +52,6 @@ a{color:inherit}
 <main id="ini">
 <style>
 .topo{display:flex;justify-content:space-between;align-items:center;height:64px}
-.topo p{font-size:14px;color:var(--g4)}
 .hero{text-align:center;padding-top:clamp(18px,4vw,52px)}
 .hero h1{font-size:clamp(35px,9.2vw,68px);max-width:13em;margin-inline:auto}
 .hero>p{max-width:33em;margin:16px auto 0;color:var(--g4)}
@@ -95,7 +94,7 @@ a{color:inherit}
 #segue{display:block;margin:18px auto 0;font-weight:500;text-decoration:underline;text-underline-offset:4px;min-height:44px}
 </style>
 <div class="wl">
-<header class="topo"><div class="nome">Junior Sturmer</div><p>Nível da Marca</p></header>
+<header class="topo"><div class="nome">Junior Sturmer</div></header>
 <section class="hero">
 <div class="gratis"><b>100% gratuito</b><span>Diagnóstico de marca</span></div>
 <h1>Sua marca ajuda ou atrapalha <span>a empresa a crescer?</span></h1>
@@ -197,11 +196,11 @@ details p{padding-bottom:22px;color:var(--g4)}
 #cola .go{max-width:440px;margin:auto;min-height:58px;font-size:17px;box-shadow:0 0 0 1.5px rgba(255,255,255,.3),0 20px 44px -14px rgba(0,0,0,.6)}
 #cola .go b{width:42px;height:42px;background:var(--lime)}
 </style>
-<section class="bl" style="padding-bottom:130px"><div class="w"><h2 style="margin-bottom:28px">Antes de você começar</h2>
+<section class="bl"><div class="w"><h2 style="margin-bottom:28px">Antes de você começar</h2>
 <details><summary>Serve pra minha empresa?</summary><p>Serve. As perguntas falam de coisas que toda marca vive: ser entendida, lembrada, escolhida e indicada. Vale pra quem vende produto ou serviço, pra empresa nova e pra empresa com décadas de história.</p></details>
 <details><summary>Preciso entender de marketing?</summary><p>Não. É só escolher a resposta mais próxima do que acontece hoje. Se ficar em dúvida entre duas, vá na primeira que veio à cabeça.</p></details>
 <details><summary>É gratuito mesmo?</summary><p>É. O diagnóstico completo aparece na tela sem você comprar nada. No fim, quem quiser pode pedir pra conversar comigo sobre o resultado.</p></details>
-<details><summary>O que acontece com os meus dados?</summary><p>Eles montam o seu resultado e ficam comigo. Posso te chamar no WhatsApp pra falar do diagnóstico, e não passo pra ninguém.</p></details>
+<details><summary>O que acontece com os meus dados?</summary><p>Eles montam o seu resultado e ficam comigo. Posso te chamar no WhatsApp pra falar do diagnóstico, e não vendo nem repasso pra outras empresas usarem. Os detalhes estão na <a href="/privacidade/" target="_blank">política de privacidade</a>.</p></details>
 </div></section>
 <div id="cola"><button class="go" data-ir>Fazer meu diagnóstico<b><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></b></button></div>
 </main>
@@ -269,7 +268,7 @@ input:focus{outline:0;border-color:var(--ink)}
 <div class="par"><div class="cp"><label for="nome">Seu nome</label><input id="nome" autocomplete="given-name" required><p class="er" id="e-nome" role="alert"></p></div><div class="cp"><label for="zap">Seu WhatsApp</label><input id="zap" type="tel" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000" required><p class="er" id="e-zap" role="alert"></p></div></div><div class="cp"><label for="emp">Nome da empresa</label><input id="emp" autocomplete="organization" required><p class="er" id="e-emp" role="alert"></p></div>
 <div class="par"><div class="cp"><label for="insta">Instagram da empresa</label><input id="insta" autocapitalize="none" autocomplete="off" placeholder="@suaempresa" required><p class="er" id="e-insta" role="alert"></p><label class="sem" for="semInsta"><input type="checkbox" id="semInsta">A empresa não tem Instagram</label></div><div class="cp"><label for="site">Site da empresa</label><input id="site" inputmode="url" autocapitalize="none" autocomplete="url" placeholder="suaempresa.com.br" required><p class="er" id="e-site" role="alert"></p><label class="sem" for="semSite"><input type="checkbox" id="semSite">A empresa ainda não tem site</label></div></div>
 <button class="go lim">Gerar meu diagnóstico<b><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></b></button>
-<p class="leg">O resultado aparece na próxima tela. Uso esses dados pra montar o seu diagnóstico e posso te chamar no WhatsApp pra falar dele. Não passo pra ninguém.</p>
+<p class="leg">O resultado aparece na próxima tela. Uso esses dados pra montar o seu diagnóstico e posso te chamar no WhatsApp pra falar dele. Veja a <a href="/privacidade/" target="_blank">política de privacidade</a>.</p>
 </form></section>
 </main>
 
@@ -335,6 +334,14 @@ input:focus{outline:0;border-color:var(--ink)}
 #msg{position:fixed;left:16px;right:16px;bottom:96px;max-width:460px;margin:auto;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:18px;padding:16px 20px;font-weight:500;z-index:9}
 </style>
 <main id="res" hidden></main>
+<style>
+.rod{border-top:1px solid #2b2b2b;padding-block:40px 116px}
+.rod .wl{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px 28px}
+.rod p{font-size:14px;color:#a9a7a2}
+.rod a{font-size:15px;font-weight:500;text-underline-offset:4px;padding-block:12px}
+@media(max-width:600px){.rod .wl{flex-direction:column;text-align:center}}
+</style>
+<footer id="rod" class="dark rod"><div class="wl"><div class="nome">Junior Sturmer</div><a href="/privacidade/" target="_blank">Política de privacidade</a><p>&copy; 2026 Junior Sturmer. Todos os direitos reservados.</p></div></footer>
 <div id="msg" role="status" hidden></div>
 <style>
 #pop{width:min(780px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);margin:auto;padding:0;border:0;border-radius:30px;background:var(--ink);color:#fff;overflow:auto;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 50px 110px -30px #000}

@@ -13,6 +13,7 @@ function mostra(t) {
   e.tela = t;
   if (t !== 'ini' && !history.state?.nivel) history.pushState({ nivel: 1 }, '');
   for (const k of ['ini', 'per', 'ctt', 'car', 'res']) $(k).hidden = k !== t;
+  $('rod').hidden = t !== 'ini' && t !== 'res';
   scrollTo({ top: 0, behavior: 'instant' });
   $('cola').classList.remove('on');
 }

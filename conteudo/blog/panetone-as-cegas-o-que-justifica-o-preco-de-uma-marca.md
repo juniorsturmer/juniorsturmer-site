@@ -8,6 +8,46 @@ capa_alt: "Fatia de panetone de frutas sobre papel-manteiga, com uma faca de pã
 destaque: false
 rascunho: false
 linkedin: ""
+en:
+  titulo: "Blind panettone tasting: what justifies a brand's price"
+  resumo: "In a Forbes blind test, the cheapest fruit panettone won. What that says about what justifies a brand's price."
+  capa_alt: "Slice of fruit panettone on parchment paper, with a bread knife and a blank label, next to a black panettone box with a copper logo, a chocolate panettone with pearl sugar, a nut panettone cut open on a wooden base and a gray linen bag, on a wine-colored background"
+  slug: "blind-panettone-tasting-what-justifies-a-brands-price"
+  linkedin: ""
+  texto: |
+    Forbes Brasil invited four names from the food world, took the brands off the table and [tasted the season's panettones blind](https://forbes.com.br/especiais/forbes/melhores-panetones-de-2026/). In the fruit category, the unanimous champion was Garni, at R$130, the cheapest in the category. The R$420 one came third. To me, that result answers well what justifies a brand's price: inside the blind test, the price disappears along with the name. Outside it, the name is what holds the price.
+
+    ## What a blind test measures, and what it leaves out
+
+    The judges evaluated flavor, texture, distribution of ingredients, fermentation and appearance. According to the magazine itself, dough technique weighed more than flavor. It's an honest way to measure **product**.
+
+    And then the ranking scrambles any price list. Fasano's, at R$329, came tenth out of twelve. Among the chocolate ones, Kio's, at R$120, finished sixth, ahead of options that cost almost twice as much.
+
+    That doesn't mean the expensive panettone is fooling anyone. The one from Rosewood came third, it's an excellent product. It just means the price difference between first and third place doesn't live in the dough.
+
+    ## Nobody buys panettone blind
+
+    In December, panettone becomes a gift. And the person buying a gift is almost never the one who'll eat it.
+
+    Whoever chooses the box is choosing the message it will send in someone else's hands: that there was care, that there was good judgment. The proof of flavor comes later, and someone else does the tasting. At the moment of purchase, the brand does what the dough can't do from inside the package: promise before the proof.
+
+    > A blind test measures the product. Outside it, the name is what holds the price.
+
+    ## What justifies the price of a brand that didn't even start as a bakery
+
+    Notice who's on the list. A hotel, Rosewood São Paulo, with a panettone made by its [in-house pastry chef](https://gironews.com/food-service/hotel-rosewood-sao-paulo-inaugura-confeitaria-temporaria/). A pizzeria, Bráz. A culinary school, Le Cordon Bleu. A chocolate brand, Dengo. A hotel and restaurant group, Fasano.
+
+    None of them started out selling panettone. They enter the category carrying trust that was built somewhere else, over years. People who know the hotel buy the hotel's panettone without needing to taste it first.
+
+    That's brand working as a business tool: it opens new categories and sustains margin. **Strategic branding**, in practice, means having a name that's already worth something before the client tries the product.
+
+    ## Your company's blind test happens every week
+
+    In a B2B company this is even more visible. Your proposal reaches the client side by side with your competitor's, often in a spreadsheet that compares everything line by line. It's a blind test by another name. Building brand in transportation and fleets, a market nobody finds glamorous, you learn quickly: when the spreadsheet ends in a tie, what decides is what the client already thought of you before opening the file. I said more about this in [why B2B companies need a brand too](/blog/por-que-empresa-b2b-tambem-precisa-de-marca/).
+
+    The reverse also exists. A blind tasting happens once a year, in a newsroom. The rest of the time, the client chooses by looking at the box. A company whose product is better than its name lives this all year long: product ready, brand lagging behind, the [Ferrari in the garage](/blog/ferrari-na-garagem-por-que-ninguem-conhece-sua-marca/). For that company, the next step is rarely a big campaign. It's getting the name to start carrying what the product already proves, at a size the business can handle today.
+
+    Here's a question for the next partners' meeting. If your name were taken off the proposal, the storefront and the website, would the client still choose your company at the same price? If so, you have a good product. If they'd pay more precisely because they know it's you, then you have a brand.
 ---
 A Forbes Brasil chamou quatro nomes da gastronomia, tirou as marcas da mesa e [provou os panetones da temporada às cegas](https://forbes.com.br/especiais/forbes/melhores-panetones-de-2026/). Na categoria de frutas, o campeão unânime foi o Garni, de R$ 130, o mais barato da categoria. O de R$ 420 ficou em terceiro. Para mim, esse resultado responde bem o que justifica o preço de uma marca: dentro do teste cego, o preço some junto com o nome. Fora dele, é o nome que segura o preço.
 

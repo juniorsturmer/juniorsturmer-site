@@ -8,6 +8,72 @@ capa_alt: "Carro JAC J3 prata coberto de poeira e folhas, parado numa rua de bai
 destaque: false
 rascunho: false
 linkedin: ""
+en:
+  titulo: "Your brand has the same problem as Chinese brands"
+  resumo: "80% of Brazilians surveyed would accept a Chinese car, but only 14% put one first. Building a brand is what takes your company from accepted to chosen."
+  capa_alt: "Silver JAC J3 covered in dust and leaves, parked on a neighborhood street, with a lime green BYD Dolphin Mini coming out of a garage in the background"
+  slug: "your-brand-has-the-same-problem-as-chinese-brands"
+  linkedin: ""
+  texto: |
+    Eight out of ten people surveyed in Brazil would accept owning a Chinese car. Only 14% put a Chinese brand as their first choice. The numbers come from an [Okiar study](https://www.meioemensagem.com.br/marketing/marcas-chinesas-byd-lidera-em-percepcao-dos-consumidores), and maybe your company lives the same thing: the client accepts you, but doesn't choose you. Product and price get you accepted. To be chosen, you need trust, and that's where building a brand comes in.
+
+    And mind you, Chinese brands already sell a lot in Brazil. In November, they took [about 22% of the market](https://opetroleo.com.br/quais-marcas-chinesas-de-carros-vieram-para-ficar-no-brasil-veja-o-que-os-numeros-revelam/), twice as much as a year earlier. BYD alone went from 4.26% to 8.11% in the [year to November](https://www.autossegredos.com.br/eletricos-hibridos/vendas-carros-janeiro-novembro-2026/).
+
+    ## Being known isn't the same as being chosen
+
+    Remember JAC? In March 2011, it [opened almost 50 dealerships in Brazil at once](https://investnews.com.br/?p=894319), with TV host Faustão in the ads and a six-year warranty. It registered close to 24,000 cars in its first year.
+
+    The name stuck. Fifteen years later, 46% still recognize JAC, more than GWM's 38%, according to [Instituto QualiBest](https://www.institutoqualibest.com/blog/estudo-dos-carros-chineses/). But in 2025 JAC sold 988 cars in the entire year. GWM passed 37,000 in eleven months.
+
+    It would be unfair to blame only the brand. Six months after the debut, the tax on the J3 jumped from 7% to 37%, and the factory promised in Bahia never opened.
+
+    But the lesson stands. The noise arrived before the structure that would hold up the promise. I've written that [nobody buys a Ferrari hidden in the garage](/blog/ferrari-na-garagem-por-que-ninguem-conhece-sua-marca/). JAC shows the other side: you can be very well known and rarely bought.
+
+    ## What still holds Chinese brands back in Brazil
+
+    QualiBest asked what Chinese brands are better at. The answers show where brand building has moved forward and where it still falls short:
+
+    - **Technology and connectivity:** 63%
+    - **Modern design:** 59%
+    - **Trust in the market:** 31%
+    - **Resale value:** 26%
+    - **Service network:** 23%
+
+    What you can see in the showroom, they've already won. What only shows up after the purchase still counts against them. It's the doubt of someone about to spend a lot: if something goes wrong, will these people be here?
+
+    Okiar measured that too. 79% believe BYD will stay in Brazil. For the other Chinese brands, the figure ranges from 36% to 56%. When there's a fear that the brand will leave, rejection triples.
+
+    > Price makes the client look. Trust makes them sign.
+
+    ## How BYD turned structure into brand
+
+    BYD went on TV too. It appeared [in a soap opera and on Luciano Huck's show, and sponsored football](https://experienceclub.com.br/a-estrategia-da-byd-para-chegar-a-lideranca-do-mercado-brasileiro/). The difference is what grew alongside it.
+
+    In 2023, it had 17 dealerships. Now there are almost 300, and [a second parts center](https://www.vrum.com.br/mercado/2026/12/7555399-byd-acelera-no-brasil-e-cria-megacentro-para-estocar-2-milhoes-de-pecas.html) is on the way. A parts warehouse doesn't win advertising awards, but it answers the client's doubt exactly. To me, that's positioning.
+
+    The result shows up in people's minds. BYD is the first choice of 11% of respondents, [tied with Toyota, Honda and Volkswagen](https://www.vrum.com.br/mercado/2026/12/7552403-estudo-revela-que-byd-ja-supera-marcas-tradicionais-no-brasil.html).
+
+    And there's a stain on this story. In 2024, [163 Chinese workers were rescued](https://apublica.org/nota/byd-entra-e-sai-da-lista-suja-do-trabalho-escravo-em-menos-de-tres-dias/) at the construction site of the Bahia factory, in conditions Brazil's Labor Prosecutor's Office considered analogous to slavery. BYD and the contractors later reached a R$40 million settlement. A brand is also what the company does away from the ads.
+
+    ## Adapting the brand to the market without losing direction
+
+    In smartphones, vivo Mobile, one of the world's largest manufacturers, ran into a basic problem: Brazil already had a phone carrier called Vivo. For the first time in more than 60 countries, it [had to use another name](https://canaltech.com.br/mercado/como-a-jovi-passou-de-1-para-mil-funcionarios-no-brasil-em-menos-de-um-ano/). It became Jovi.
+
+    The company [listened to more than 4,000 consumers](https://braziljournal.com/a-chinesa-que-abriu-mao-do-proprio-nome-para-vender-smartphones-no-brasil/) and adapted about 40% of its devices to the country, with a bigger battery, for example. It doesn't disclose how many it has sold, so it's early to call it a success. But I like the attitude: it arrived asking questions.
+
+    Many companies do the opposite when they launch a new brand. The partners pick the name they find beautiful, approve the logo and only then discover what the client understood.
+
+    ## What a growing company can take from this
+
+    When we built a mid-sized company's marketing from scratch, the budget barely covered a banner. The structure grew along with the company. That's why this comparison gets to me: marketing that comes too late holds back growth, and marketing that comes too early promises what operations can't deliver yet.
+
+    Before increasing the budget or launching a new brand, I'd take three questions to the partners' meeting:
+
+    1. Does the client accept us or choose us? If they only close with a discount, you were accepted.
+    2. What are they afraid of when it's time to sign? Deadlines, support, the company disappearing?
+    3. What do we already do that answers that fear, and they don't know about?
+
+    The third is usually the cheapest to solve. Sometimes your parts center already exists. You just haven't told anyone.
 ---
 Oito em cada dez entrevistados aceitam ter um carro chinês. Só 14% colocam uma marca chinesa como primeira opção. Os números são de um [estudo da Okiar](https://www.meioemensagem.com.br/marketing/marcas-chinesas-byd-lidera-em-percepcao-dos-consumidores), e talvez a sua empresa viva a mesma coisa: o cliente aceita, mas não escolhe. Produto e preço fazem você ser aceito. Pra ser escolhido, precisa de confiança, e é aí que entra a construção de marca.
 

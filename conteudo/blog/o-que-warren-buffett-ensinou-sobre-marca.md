@@ -8,6 +8,59 @@ capa_alt: "Mãos de uma pessoa idosa seguram uma carta escrita à mão sobre uma
 destaque: true
 rascunho: false
 linkedin: ""
+en:
+  titulo: "What Warren Buffett taught us about brand"
+  resumo: "Warren Buffett died at 96. What he taught about brand applies to any company that wants to charge more and last longer."
+  capa_alt: "An elderly person's hands holding a handwritten letter over a worn wooden table, next to a pen and a stack of old letters held by a green rubber band, in late afternoon light."
+  slug: "what-warren-buffett-taught-us-about-brand"
+  linkedin: ""
+  texto: |
+    Warren Buffett died this Tuesday, December 1, at 96, and left one of the clearest lessons on brand the business world has ever had. He didn't talk about branding. But he spent 60 years proving that brand is what keeps the client when the price goes up, and that it's built with repeated behavior, not with campaigns.
+
+    Many people will remember him for the numbers, and they're impressive: according to [Reuters](https://br.investing.com/news/stock-market-news/warren-buffett-magnata-dos-investimentos-que-conquistou-as-massas-morre-aos-96-anos-2142296), Berkshire Hathaway shares returned about 6,100,000% up to his retirement, against some 46,000% for the S&P 500. I'd rather look at what those numbers hide.
+
+    ## Why Buffett paid a high price for a chocolate maker
+
+    In 1972, Buffett and his partner Charlie Munger bought See's Candies, a California chocolate maker, for US$25 million. That was more than three times the value of the company's tangible assets, as Buffett himself told in his [2007 letter to shareholders](https://www.berkshirehathaway.com/letters/2007ltr.pdf). For someone known for only buying cheap, it was an unusual decision.
+
+    What they were buying didn't show up on the balance sheet. In a letter that year to the president of See's, [unearthed by Collab Fund](https://collabfund.com/blog/warren-buffett-was-always-a-brand-guy/), Buffett wrote that the client is influenced not only by the taste of the chocolate, but by what they hear from others and by the atmosphere of the store. This was 1972, long before "customer experience" became a talk topic.
+
+    Decades later, in a [2010 interview](https://www.huffpost.com/entry/warren-buffett-investing_n_824977) with a US government commission, he summed up the idea. For Buffett, the most important factor when evaluating a business is **pricing power**: being able to raise the price without losing clients to a competitor. If the company has to pray before raising prices by 10%, it's a bad business.
+
+    The financial market calls it pricing power. I call it brand. It's what I argued in [Brand isn't a marketing cost, it's a business asset](/blog/marca-nao-e-custo-de-marketing/).
+
+    ## The brand he built without a campaign
+
+    Now look at Buffett himself. He had lived since 1958 in the same house in Omaha, bought for US$31,500. He drove himself to work for many years. He liked steak, hamburgers, Cherry Coke and See's chocolate.
+
+    For decades, Berkshire's annual letter was written by him and published [on a website](https://www.berkshirehathaway.com/letters/letters.html) that looks like it hasn't changed since the 90s. Plain text, everyday examples and his own mistakes told without beating around the bush. In one of them, he wrote that when you find yourself in a hole, the most important thing is to stop digging.
+
+    None of this looks like an image strategy. And that's exactly why it worked: nothing in his life contradicted what he preached. The man who talked about patience and not wasting money lived that way, every day.
+
+    It wasn't perfect. Reuters itself notes that he was criticized for some partnerships and for Berkshire's limited transparency. But the overall design never changed.
+
+    > Buffett spent 60 years making the same promise and keeping it. That's a brand.
+
+    ## Reputation is worth more than the quarter's profit
+
+    In 1991, Salomon Brothers, an investment bank in which Berkshire held a large stake, was caught submitting fraudulent bids in US Treasury auctions. Buffett took charge of the bank and [went to Congress](https://finance.yahoo.com/news/moment-america-met-warren-buffett-115906138.html) to apologize on the company's behalf.
+
+    There, he described the test he had asked employees to apply: before any decision, ask whether they'd be comfortable seeing it in the next day's newspaper, read by family and friends. And he closed with the message that became famous: if someone lost the company money, he would understand. If they lost a shred of its reputation, he would be ruthless.
+
+    You can see the hierarchy. Money can be recovered. Reputation, not always. Every company knows the story of the salesperson who promises what can't be delivered to hit the month's target. The contract closes, and the brand pays the bill for years.
+
+    ## What your company can learn from Buffett about brand
+
+    Four questions, one for each lesson:
+
+    1. **If you raise your price tomorrow, who stays?** Those who stay, stay for the brand. Those who leave were with you only for the price.
+    2. **What in your company contradicts what it says?** The sales proposal promises speed and customer service takes two days to reply on WhatsApp. The client believes the WhatsApp.
+    3. **Would this decision pass the newspaper test?** That goes for hidden discounts, fine print in the contract and a salesperson's promise at the end of the month.
+    4. **What have you been doing the same way for years?** Consistency feels boring from the inside. From the outside, it's what lets the client trust you without having to check.
+
+    Buffett also took care of what would come after him. He announced he was leaving the CEO role months in advance, Greg Abel took over in January and, in September, his son Howard was [elected chairman of the board](https://www.berkshirehathaway.com/news/2026news.html). He left the room before he left the stage.
+
+    Maybe that's the final test of a brand: staying on its feet when the owner is no longer there. If you left your company tomorrow, what would clients still expect from it? If the answer depends on you being present, the brand is still under construction.
 ---
 Warren Buffett morreu nesta terça, 1º de dezembro, aos 96 anos, e deixou uma das aulas mais claras sobre marca que o mundo dos negócios já teve. Ele não falava em branding. Mas passou 60 anos provando que marca é o que segura o cliente quando o preço sobe, e que ela se constrói com comportamento repetido, não com campanha.
 

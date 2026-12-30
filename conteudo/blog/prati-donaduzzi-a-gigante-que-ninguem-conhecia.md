@@ -8,6 +8,58 @@ capa_alt: "Mão segurando uma caneta verde-limão diante de uma etiqueta em bran
 destaque: false
 rascunho: false
 linkedin: ""
+en:
+  titulo: "Prati-Donaduzzi: the giant nobody knew"
+  resumo: "Prati-Donaduzzi became Brazil's largest generic drug manufacturer without anyone knowing its name. What that teaches about brand."
+  capa_alt: "Hand holding a lime green pen in front of a blank label on a cardboard box, in a warehouse with pallets and late afternoon light"
+  slug: "prati-donaduzzi-the-giant-nobody-knew"
+  linkedin: ""
+  texto: |
+    Brazil's largest manufacturer of generic drugs is in Toledo, in western Paraná, very close to Cascavel. It's called Prati-Donaduzzi, and for almost 20 years few people knew that name. The company grew by selling to the government and [never promoted its brand](https://www.gazetadopovo.com.br/economia/laboratorio-paranaense-vai-vender-para-os-estados-unidos-e-quer-faturar-r-1-bilhao-7xzuft7a597qyo0mss0yby990). When it decided to sell to pharmacies, it found out what that cost. Prati-Donaduzzi shows that, as long as you have a single client, brand looks like a luxury. The day you need many, it becomes the bottleneck.
+
+    This series on brands from Paraná began with [Batavo](/blog/o-que-aconteceu-com-a-batavo-e-o-que-isso-ensina/), a brand everyone knew and that the cooperative sold. Prati is the opposite case.
+
+    ## How Prati-Donaduzzi started
+
+    Luiz and Carmen Donaduzzi are pharmacists. They started making medicines [in their home kitchen](https://www.infomoney.com.br/?p=1596672) to pay off debts and, in 1993, founded the company in Toledo. They had no equipment: water was distilled in a pressure cooker, with a latex tube connected to a condenser in the fridge.
+
+    In 1999, the law that allowed generics in Brazil opened the way. Prati bet on public procurement and grew fast. According to CEO Eder Maffissoni, about 85% of sales went to the government.
+
+    ## Why Prati-Donaduzzi never promoted its brand
+
+    When you sell to the government, you compete on price and technical quality. Nobody chooses the supplier by name. So, for almost its entire history, Prati didn't invest in being known.
+
+    The problem appeared in 2010, when the company decided to grow in pharmacies. The person behind the counter, the drugstore owner and the consumer didn't know who it was. The president summed up the lesson in one sentence: in retail, "you need to have a brand."
+
+    There was another hidden cost. Prati led in volume, but not in revenue, because selling to the government leaves a small margin. It made a lot and kept little.
+
+    ## How an unknown brand went after retail
+
+    The turnaround didn't come from a TV campaign. It came from two very concrete decisions:
+
+    - **Sponsoring Stock Car**, Brazil's top touring car series, so the name would start to appear.
+    - **8,000 clients taken to visit the factory** in western Paraná. People who doubted a lab from Toledo left having seen the operation with their own eyes.
+
+    By 2016, retail already accounted for 55% of revenue. Today the company serves pharmacies with its own distribution, has moved into prescription drugs, is known as far away as the Northeast and has announced [R$1 billion in investments](https://medicinasa.com.br/?p=171280), with a new factory in Toledo and plans outside Brazil.
+
+    ## My reading: volume isn't brand
+
+    Many companies live the way Prati lived for years. It's the manufacturer producing for other people's brands, the carrier serving a single shipper, the supplier that lives off public tenders. Business is good, volume is high, and so it seems a brand isn't missed.
+
+    What Prati shows is that this model hides two risks. The first is dependence: if the big client changes its mind, nobody else knows you exist. The second is margin: if you sell only on price, you end up selling to people who buy only on price.
+
+    It's the same reasoning I defend when I talk about why [B2B companies need a brand too](/blog/por-que-empresa-b2b-tambem-precisa-de-marca/). Brand isn't just for those who sell to the end consumer. It's what gives you the option of choosing your clients.
+
+    > Without a brand, you don't choose your clients. You wait to be chosen on price.
+
+    ## What your company can take from the Prati-Donaduzzi story
+
+    1. **Look at your client concentration.** If one or two account for most of your revenue, your brand hasn't really been tested yet.
+    2. **Build the brand before you need it.** Prati took years to be recognized in retail. You can't buy that time in the middle of a crisis.
+    3. **Show the operation.** Bringing 8,000 clients inside the factory was more convincing than any ad. If your process is good, let people see it.
+    4. **Don't confuse size with value.** Being the largest in volume and the smallest in margin is a sign that brand is missing in between.
+
+    Prati-Donaduzzi became the largest in the country without anyone knowing its name. Then it had to make the journey back and introduce itself to every pharmacy. The question is worth asking about your company: if your biggest client disappeared tomorrow, how many people would know who you are?
 ---
 A maior fabricante de remédios genéricos do Brasil fica em Toledo, no oeste do Paraná, pertinho de Cascavel. Chama-se Prati-Donaduzzi, e por quase 20 anos pouca gente sabia esse nome. A empresa cresceu vendendo para o governo e [nunca divulgou a marca](https://www.gazetadopovo.com.br/economia/laboratorio-paranaense-vai-vender-para-os-estados-unidos-e-quer-faturar-r-1-bilhao-7xzuft7a597qyo0mss0yby990). Quando decidiu vender para as farmácias, descobriu o preço disso. A Prati-Donaduzzi mostra que, enquanto você tem um cliente só, marca parece luxo. No dia em que precisa de muitos, ela vira o gargalo.
 

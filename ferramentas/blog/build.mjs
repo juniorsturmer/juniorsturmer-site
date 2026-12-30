@@ -764,6 +764,9 @@ if (fs.existsSync(painelDir)) {
   if (fs.existsSync(jspdf)) {
     fs.mkdirSync(path.join(painelDir, 'vendor'), { recursive: true });
     fs.copyFileSync(jspdf, path.join(painelDir, 'vendor', 'jspdf.umd.min.js'));
+    // o mesmo jsPDF gera o PDF do diagnóstico em /niveldamarca/
+    fs.mkdirSync(path.join(OUT, 'niveldamarca', 'vendor'), { recursive: true });
+    fs.copyFileSync(jspdf, path.join(OUT, 'niveldamarca', 'vendor', 'jspdf.umd.min.js'));
   } else console.warn('[painel] jsPDF não encontrado; o download das propostas em PDF fica indisponível');
 }
 

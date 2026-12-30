@@ -8,6 +8,67 @@ capa_alt: "Três troféus de madeira do Prêmio Jatobá PR 2026 sobre fundo verd
 destaque: false
 rascunho: false
 linkedin: ""
+en:
+  titulo: "Proprietary data is the brand asset your company ignores"
+  resumo: "TruckPag won the 2026 Jatobá PR Award with data only it had during the diesel crisis. What that teaches about proprietary data as a brand asset."
+  capa_alt: "Three wooden trophies from the 2026 Jatobá PR Award on a green background, between a dripping diesel pump nozzle and a stack of fueling receipts held by a green clip."
+  slug: "proprietary-data-is-the-brand-asset-your-company-ignores"
+  linkedin: ""
+  texto: |
+    Every growing company builds up information the market would love to have. It almost always sits idle in an internal report. Proprietary data, when it leaves the system and becomes useful information for the industry, is one of the hardest brand assets to copy.
+
+    I have a fresh example. On Monday, December 7, TruckPag, one of the brands I've been helping build since 2019, won the [2026 Jatobá PR Award](https://portal.megabrasil.com.br/jcc/noticias/ler/15664/os-melhores-do-ano) in the Community Communication category. The winning case started in the middle of a crisis, with a piece of data only it had.
+
+    ## A diesel crisis and data nobody else had
+
+    In March, the conflict between the United States and Iran reached Brazilian fuel pumps. Diesel prices went up and, at some stations, it ran out. For anyone managing a heavy fleet, that changes the whole trip: where to stop, how much it will cost, whether there will be fuel along the way.
+
+    TruckPag had an answer that wasn't in any survey. With more than 4,700 stations in its network, it could see the price actually paid, fill-up by fill-up. For 50 days, between March and April, that data became a daily report: price by state, variation and even which stations still had diesel.
+
+    The information reached the industry in two ways. Directly, through a WhatsApp community of transportation people that now has more than 1,600 members. And through the press, in work done together with Pine, TruckPag's partner PR agency. According to the [Jatobá Case Bank](https://bancodecases.com.br/case/truckpag-a-importancia-dos-dados-em-tempo-real), those 50 days brought 227 media placements, 14% of them in outlets such as G1, Valor Econômico, Exame and Veja, 7 interviews and more than R$3 million in equivalent advertising value.
+
+    One detail: until then, TruckPag had never been a data source for the press. The data already existed inside the operation. What changed was the decision to treat it as a conversation with the market.
+
+    ## Why proprietary data builds a brand, and not just media coverage
+
+    When the subject is B2B brand, many people think first of the logo, the website and ads. I wrote about this in [Why B2B companies need a brand too](/blog/por-que-empresa-b2b-tambem-precisa-de-marca/). Proprietary data works on a layer visuals can't reach: it changes the company's role in the client's mind.
+
+    - **Nobody can copy it.** A competitor can imitate your slogan, color and offer. Your base of transactions, orders or service records is yours alone.
+    - **The brand shows up where clients already look for information.** News stories, industry portals, conversations between managers. Without buying space.
+    - **The role shifts from supplier to source.** Whoever explains the market tends to be remembered when it's time to choose who to work with.
+    - **Usefulness becomes preference.** The manager who got the list of stations with diesel in the middle of the crisis tends to remember who sent it.
+
+    This connects with a very common problem in mid-sized companies: the business is good, but few people know it. I called that the [Ferrari in the garage](/blog/ferrari-na-garagem-por-que-ninguem-conhece-sua-marca/). Proprietary data is a way to get the car out of the garage without having to shout.
+
+    > A competitor can copy your slogan, color and offer in a week. Your database, they can't.
+
+    ## Data only becomes an asset when the company is big enough for it
+
+    This move has a right time. With few clients, the sample is small and the number doesn't represent the market. Publishing at that stage is marketing that came too early: effort and structure for something the business can't sustain yet.
+
+    It was the 4,700-plus stations that gave the number its weight. With a fraction of that, it would have been a guess with a logo on it. When the operation gains scale, the same data becomes a reference. That's marketing keeping pace with the company's growth, neither before nor after.
+
+    Behind the daily report there was a lot of work that doesn't show up in the press clippings. TruckPag's data team pulled the information from the system every day. Our marketing team worked on that material and passed it on to Pine, which took the data to the press from the right angle. It was a joint effort, and the idea of entering the case for the Jatobá came from Pine itself.
+
+    The lesson that stays: a PR agency widens the reach, but the data has to be born close to the operation. That's one of the gains of having an **in-house marketing team**: the information doesn't arrive in a monthly briefing, it's at the next desk, every day.
+
+    ## How to find the data only your company has
+
+    Every industry has its own. A distributor knows which items start running out before everyone else does. A management software company knows how long companies in a given industry take to close the month. A manufacturer knows when retailers start stocking up for year-end.
+
+    To find your company's, it's worth going through these questions:
+
+    1. What number does our operation generate every day that clients would like to know?
+    2. Does it help someone in the industry make a better decision?
+    3. Can it be published in aggregate, without exposing any client?
+    4. Can we repeat this regularly?
+    5. If the market goes into crisis tomorrow, can we publish in hours, not weeks?
+
+    The last two are the ones that sink most good ideas. A one-off report is news for a day. Repeated, and available when the industry needs it most, it becomes a reference. And a reference, in the end, is brand.
+
+    The trophy is the visible part. It gives voice to the work of many people inside TruckPag and recognizes a decision that came earlier: looking at its own operation as a source of brand.
+
+    At your next partners' meeting, ask each person to list three numbers only your company can see. If one of them matters to your client, there's a brand story sitting idle inside the system.
 ---
 Toda empresa que cresce acumula uma informação que o mercado gostaria de ter. Quase sempre ela fica parada num relatório interno. Dado próprio, quando sai do sistema e vira informação útil para o setor, é um dos ativos de marca mais difíceis de copiar.
 

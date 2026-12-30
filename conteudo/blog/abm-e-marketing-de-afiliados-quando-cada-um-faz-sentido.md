@@ -8,6 +8,76 @@ capa_alt: "Isca de pesca amarela e laranja com anzol e linha esticada, um rolo d
 destaque: false
 rascunho: false
 linkedin: ""
+en:
+  titulo: "ABM and affiliate marketing: when each one makes sense"
+  resumo: "What ABM is, what affiliate marketing is, and why both only pay off when the brand arrives before the salesperson."
+  capa_alt: "Yellow and orange fishing lure with a hook and taut line, a spool of cut line and a heap of green fishing net on a beige background."
+  slug: "abm-and-affiliate-marketing-when-each-makes-sense"
+  linkedin: ""
+  texto: |
+    ABM is the B2B marketing strategy that picks a few high-value accounts and works each one as a market of its own. Affiliate marketing is the model in which partners promote your offer and earn a commission on results. One concentrates, the other spreads out, but both depend on the same thing: a **brand** the buyer already recognizes before the first conversation.
+
+    And each has its moment. Marketing that comes too late holds back the company's growth. Marketing that comes too early burns money on structure the business doesn't need yet. ABM and affiliates enter that equation like any other decision about **how you structure marketing**.
+
+    ## What ABM marketing is, in practice
+
+    ABM stands for account-based marketing. The practice was named in 2003 by Bev Burgess, of ITSMA, an association for technology services marketing ([source](https://en.wikipedia.org/wiki/Account-based_marketing)). The logic is to treat each account as a "market of one", with tailor-made experiences and content.
+
+    The usual funnel attracts a lot of people and filters along the way. ABM goes in the opposite direction: first you decide which companies you want as clients, then you find out who makes decisions inside each one (leadership, finance, operations), and only then do you build the approach. Content, events, proposals and sales contact are designed for that account, with its name on them.
+
+    The hard part is getting marketing and sales to choose the list together and keep that conversation alive. The tool comes later. When marketing lives inside the company, as we learned by building an **in-house marketing team**, that conversation happens every week, in the hallway, and not once a quarter in a meeting with a supplier.
+
+    ## What affiliate marketing is, and what it does to your brand
+
+    In affiliate marketing, other people or companies recommend what you sell and receive a share when the recommendation turns into a result. For the company investing, the appeal is paying only when the conversion happens. The model also exists in B2B, with the commission tied to something that can be traced back to the partner, such as a website visit, a purchase or a signed contract ([source](https://www.shopify.com/blog/b2b-affiliate-marketing)). Consultancies, accountants and systems integrators often play this role.
+
+    What few people look at is the brand side. The affiliate lends you their credibility, and your brand lends them its own. If your brand is weak, only a high commission convinces anyone to talk about it, and your margin goes with it.
+
+    There's also the question of who speaks on your behalf. In the edition of the influencer guide published in May 2026 by CONAR, Brazil's advertising self-regulation council, affiliates took on the same obligations, and earning by performance already counts as advertising. The disclosure has to be immediately clear to the reader, not hidden among the hashtags or at the end of the caption ([source](https://mundodomarketing.com.br/marketing-de-influencia-entra-na-era-do-compliance-apos-novo-guia-do-conar)). In other words, every affiliate post is advertising for your brand. Choosing a partner has become a **positioning** decision.
+
+    ## Why ABM and affiliates depend on the brand getting there first
+
+    In a Gartner survey of 750 B2B buyers making complex purchases, meetings with suppliers took up only 17% of the time spent on the process. With three competitors in the running, each gets about 5% ([source](https://www.gartner.com/en/articles/b2b-sales-reps-maximize-customer-interactions)). 6sense's 2024 report shows that buyers have already gone through almost 70% of the process by the time they contact a salesperson, and 81% reach that first contact with a preferred supplier ([source](https://www.businesswire.com/news/home/20241009142556/en/6sense-Launches-2024-Buyer-Experience-Report-Unveiling-Global-B2B-Buyer-Trends)). And, according to research by LinkedIn's B2B Institute with the Ehrenberg-Bass Institute, 95% of potential buyers aren't ready to buy right now ([source](https://business.linkedin.com/marketing-solutions/b2b-institute/b2b-research/trends/95-5-rule)).
+
+    Put the three together and the role of brand becomes clear. The decision happens far from you, long before any contact, and most of the market will only buy months from now. Whoever is remembered in that interval starts the race ahead. I wrote about this in [Ferrari in the garage: why nobody knows your brand](/blog/ferrari-na-garagem-por-que-ninguem-conhece-sua-marca/).
+
+    ABM without a brand becomes a more expensive cold call. A 2025 Gartner survey found that 73% of B2B buyers avoid suppliers that send irrelevant outreach ([source](https://www.gartner.com/en/newsroom/press-releases/2025-06-25-gartner-sales-survey-finds-61-percent-of-b2b-buyers-prefer-a-rep-free-buying-experience)). Personalizing the message doesn't help if the account has never heard of you. An affiliate without a brand becomes a discount coupon: it sells, but it teaches the client to buy on price.
+
+    > ABM and affiliates don't create trust from scratch. They speed up the trust your brand has already built.
+
+    ## ABM or affiliates: which one fits your company now
+
+    I build brand in a B2B market nobody finds glamorous, transportation and fleets. There, the most helpful question is which strategy fits the company's moment, before asking which one is trending. A few signs:
+
+    **ABM tends to make sense when:**
+
+    - the ticket is high, the sales cycle is long and several people take part in the decision;
+    - you can list by name the companies you want as clients;
+    - there's a sales team to follow through with each account;
+    - the brand can already say clearly what it is and who it's for. On that, it's worth reading [Positioning is choosing what to leave out](/blog/posicionamento-e-escolher-o-que-deixar-de-fora/).
+
+    **Affiliates tend to make sense when:**
+
+    - there are many potential buyers and the decision is simpler;
+    - the product is well explained by the people who already use it;
+    - the margin can absorb the commission without pushing the brand into a price war;
+    - you can guide how partners present the brand.
+
+    The two can also coexist. In B2B, a partner who already serves your target account can open the door that ABM is trying to open alone.
+
+    The mistake is in the timing. Setting up ABM with an expensive platform when the brand still has no positioning is structure that came too early. Ignoring both when sales is already asking for larger accounts and organized referrals is marketing that came too late. For a **growing company**, the right question is which of the two the business is asking for now.
+
+    ## Quick questions about ABM and affiliates
+
+    **Does ABM work for a mid-sized company?** It does, when the value of each client justifies the effort. To start, a list of accounts, one person in charge in sales and another in marketing are enough to put the idea into practice. The platform comes in when the list grows.
+
+    **What's the difference between ABM and inbound marketing?** Inbound attracts interested people with content and filters who fits. ABM chooses beforehand who matters and goes after those accounts. Many companies use both.
+
+    **Does affiliate marketing work in B2B?** It does, usually as a partner and referral program, with commission per meeting, contract or active client. The caution is the same as in retail: the partner speaks on behalf of your brand.
+
+    Before you buy an ABM tool or open a commission program, take one question to the next partners' meeting: if the account we most want to win hears from us tomorrow, does it know who we are?
+
+    If the answer is no, the work starts with the brand. ABM and affiliates come after, and they pay off much more when they come in that order.
 ---
 ABM é a estratégia de marketing B2B que escolhe poucas contas de alto valor e trabalha cada uma como um mercado próprio. Marketing de afiliados é o modelo em que parceiros divulgam a sua oferta e ganham comissão por resultado. Um concentra, o outro espalha, mas os dois dependem da mesma coisa: uma **marca** que o comprador já reconhece antes da primeira conversa.
 

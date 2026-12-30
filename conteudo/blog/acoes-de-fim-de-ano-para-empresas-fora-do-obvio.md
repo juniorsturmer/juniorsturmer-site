@@ -8,6 +8,58 @@ capa_alt: "Mãos escrevendo à mão na aba de uma caixa de papelão meio aberta,
 destaque: false
 rascunho: false
 linkedin: ""
+en:
+  titulo: "Year-end ideas for companies that go beyond the obvious"
+  resumo: "Six year-end ideas for companies that skip the card and the gift basket and get your brand remembered when everyone else is sending the same thing."
+  capa_alt: "Hands writing on the flap of a half-open cardboard box, on a wooden counter in late afternoon light."
+  slug: "year-end-ideas-for-companies-beyond-the-obvious"
+  linkedin: ""
+  texto: |
+    In December, almost every company sends the same thing. The season's greetings card, the panettone with the brand's label, the post with fireworks and "thank you for your partnership." The client gets ten of those in the same week and, by January, doesn't remember a single one. The year-end gestures that really work are the ones that escape that package: they do something only your brand would do, at a moment when nobody else is looking.
+
+    ## Why your year-end gesture gets lost among the others
+
+    The problem isn't the panettone. It's the calendar. Everyone decides to show up in the same week, with the same format and the same message. In a month like that, the brand that does what's expected becomes part of the noise.
+
+    There's a simple test to find out if yours is in that group. Take the card, the gift or the post and imagine your competitor's logo in place of yours. If nothing needs to change, it says nothing about your company. It only says it's December.
+
+    > If you can swap your logo for your competitor's and nothing changes, it was never your brand's idea.
+
+    ## 6 year-end ideas beyond the obvious
+
+    ### 1. Send the message in January
+
+    December is packed. In the second week of January, the inbox is empty and the client is coming back, thinking about the year ahead. A short, personal message, with something useful for the coming months, arrives alone. It's the same intention, only at a moment when someone will read it.
+
+    ### 2. Show the client's year, not yours
+
+    Company retrospectives usually talk about themselves: we grew, we launched, we opened. Clients care more about their own year. Take what you know about the relationship, like the orders they placed, the deadlines you met together or the problem you solved, and give it back as a summary. It's the logic of Spotify Wrapped, in a small-company version: a one-page PDF or a WhatsApp voice message is enough.
+
+    ### 3. Give a gift only you could give
+
+    If the gift could come from any company, it will be remembered as coming from any company. Connect it to what you do. A print shop can send a notebook made from the year's leftover paper. A restaurant, the recipe for its most ordered dish. An accounting firm, next year's calendar with the dates that most often catch clients off guard. The material is almost always already in the house, as I explained in [Low-cost marketing starts with what you already pay for](/blog/marketing-de-baixo-custo-comeca-no-que-voce-ja-paga/).
+
+    ### 4. Thank the people nobody thanks
+
+    Everyone thanks the decision-maker. Few remember the people who make the relationship work day to day: the person in the client's finance team who releases the payment, whoever receives the goods at the warehouse, the supplier who held the deadline in a bad month. A handwritten note to these people weighs more than the tenth gift basket on the director's desk. And they talk to the people who decide.
+
+    ### 5. Tell people what you're going to stop doing
+
+    Year-end is the season for promising something new. Almost nobody announces what they'll stop doing. Telling a client "in 2027 we won't do X anymore, so we can do Y better" shows direction and the courage to choose. It's the same reasoning as [positioning is choosing what to leave out](/blog/posicionamento-e-escolher-o-que-deixar-de-fora/), only said out loud to the people who buy from you.
+
+    ### 6. Ask what went wrong
+
+    Swap "thank you for your partnership" for a single question: "what bothered you most about working with us this year?" Those who answer hand you next year's list of improvements. Those who don't will remember that you asked, and that already says a lot about your company.
+
+    ## How to choose the right year-end idea for your company
+
+    You don't need to do all six. One done well leaves a stronger mark than six done in a rush. Before deciding, run the idea through three questions:
+
+    - **Does it pass the logo test?** If it would suit any company, go back a step.
+    - **Does it match what your brand promises the rest of the year?** If you sell closeness, you need something personal. If you sell precision, you need something without a single mistake.
+    - **Can it be done calmly?** A year-end gesture put together in a hurry looks like one put together in a hurry.
+
+    Pick one, test it with five clients and see what comes back. What works becomes a ritual. And ritual is one of the few things that make clients look forward to your brand showing up every year, instead of just getting one more card.
 ---
 Em dezembro, quase toda empresa manda a mesma coisa. O cartão de boas festas, o panetone com etiqueta da marca, o post com fogos e "obrigado pela parceria". O cliente recebe dez desses na mesma semana e, em janeiro, não lembra de nenhum. As ações de fim de ano para empresas que funcionam de verdade são as que fogem desse pacote: fazem algo que só a sua marca faria, num momento em que ninguém mais está olhando.
 

@@ -8,6 +8,55 @@ capa_alt: "Lata preta da Dengo com colheres de pau dentro, ao lado de uma fatia 
 destaque: false
 rascunho: false
 linkedin: ""
+en:
+  titulo: "Reusable packaging keeps your brand in the client's home"
+  resumo: "The panettone is gone in a few days. Reusable packaging can stay in the client's home for years, with your brand along with it."
+  capa_alt: "Black Dengo tin with wooden spoons inside, next to a slice of panettone on a patterned burgundy scarf and Kopenhagen's green tree-shaped tin, on a terracotta background."
+  slug: "reusable-packaging-keeps-your-brand-in-the-clients-home"
+  linkedin: ""
+  texto: |
+    Almost every Brazilian family has a cookie tin that doesn't hold cookies. It holds thread, buttons, needles. The product ran out years ago, and the tin is still there.
+
+    That's what reusable packaging does for a brand: it keeps it in the client's home after the product is gone. People who choose the prettiest package on the shelf are thinking about the day of purchase. I'd also look at the months that follow.
+
+    ## What the panettone brands understood about packaging
+
+    Panettone has a tough problem. It sells hard for a few weeks, disappears from the table in a few days, and then the brand waits almost a year to be remembered again.
+
+    This Christmas, Dengo tackled exactly that. A tin replaced the box for its classic panettones, according to [Canal Tadeu Ramos](https://www.canaltadeuramos.com.br/2026/11/dengo-chocolates-lanca-maior-colecao-natal-historia.html). And whoever buys a filled one also takes home a scarf with a print by Indigenous artist Winny Tapajós, which can be used later as an accessory or decoration, as [Live Marketing](https://livemarketing.com.br/dengo-natal-2026-panetone-lenco-winny-tapajos) shows.
+
+    Kopenhagen took another path and sells mini truffles in a tree-shaped tin that plays Jingle Bells when someone turns it. The chocolate won't make it to New Year's. The [tree](https://www.kopenhagen.com.br/lata-musical-arvore-lingua-de-gato288g-/p) can return to the living room next Christmas.
+
+    ## Beautiful packaging and packaging that stays are different things
+
+    I come from art direction and I know how easy it is to stop at the question "does it look good?" It matters. I've written that [packaging sells the perfume before the scent does](/blog/por-que-a-embalagem-vende-o-perfume-antes-do-cheiro/), and something similar happens with panettone as a gift.
+
+    But a lot of beautiful packaging ends up in the trash the same day. **Packaging that stays** is the kind the client keeps because it's good for something else once the product is gone.
+
+    Looks win the choice in the store. Usefulness is what secures the spot in the kitchen. And what stays in the kitchen is seen every week, without the brand paying for another ad.
+
+    > The product runs out. The brand stays wherever the client finds a use for it.
+
+    ## The person who receives the gift also judges your brand
+
+    With a gift, one person pays and another opens it. The one who opens it may never have bought from you, and the packaging is the first contact.
+
+    A [study published in the Journal of Consumer Psychology](https://news.vanderbilt.edu/2019/12/05/no-it-doesnt-matter-how-nicely-you-wrap-that-gift-except-when-it-does/) helps explain that moment. If the gift came from an acquaintance, careful wrapping improved the opinion of what was inside. Coming from a close friend, it got in the way, because expectations rose higher than the gift could deliver.
+
+    My reading for companies: a good share of corporate gifts goes to people who barely know your brand. There, care with presentation counts in your favor. With a long-time client, a polished outside demands an inside that lives up to it.
+
+    ## How to use this idea without selling panettone
+
+    Think about what your company delivers that stays in the client's hands. It could be the product box, the contract folder, the manual or the [year-end gift](/blog/acoes-de-fim-de-ano-para-empresas-fora-do-obvio/). Then go through four questions:
+
+    1. **What is it good for?** If its only function is to carry your logo, it's going in the drawer or the trash.
+    2. **Would the person leave it in plain sight?** A huge logo usually gets an object removed from the living room. A color, shape and print of its own last longer.
+    3. **Can you recognize the brand without reading the name?** If not, you paid for a beautiful, anonymous jar.
+    4. **Does it fit the company's moment?** A special tin for a product that doesn't have repeat purchases yet is money spent too early. First the product has to deserve the second purchase.
+
+    The fourth usually gets left out of the meeting, and I'd start with it. Marketing needs to match the size of the company's growth, and that goes even for a box.
+
+    In the week after Christmas, notice what's left in your kitchen. Some brand will have stayed, and you can almost always explain why. Then ask the same question about yours: when what you sell runs out, what stays in the client's home?
 ---
 Quase toda família brasileira tem uma lata de biscoito que não guarda biscoito. Guarda linha, botão, agulha. O produto acabou há anos, e a lata continua lá.
 

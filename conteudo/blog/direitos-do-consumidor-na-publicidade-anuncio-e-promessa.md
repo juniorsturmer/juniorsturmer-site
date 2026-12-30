@@ -8,6 +8,57 @@ capa_alt: "Duas mãos descolam um cartaz de papel em branco da vitrine de uma lo
 destaque: false
 rascunho: false
 linkedin: ""
+en:
+  titulo: "Consumer rights in advertising: an ad is a promise"
+  resumo: "In Brazil, consumer rights turn an ad's promise into an obligation. See what the law requires and why that's a brand matter."
+  capa_alt: "Two hands peeling a blank paper poster off a shop window, with pieces of tape stuck to the glass, cardboard boxes and a roll of green tape on a wooden counter in the background, in late afternoon light"
+  slug: "consumer-rights-in-advertising-an-ad-is-a-promise"
+  linkedin: ""
+  texto: |
+    The campaign promises delivery in 24 hours. Sales celebrates, the client buys, and operations finds out about the promise on Instagram. Consumer rights in advertising exist for that moment: what the ad clearly says, the company has to deliver. But before it's a problem for the legal team, it's a brand problem.
+
+    ## What consumer rights guarantee in advertising
+
+    Brazil's [Consumer Protection Code](https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm) treats the ad as part of the deal. If you promised something specific, on any channel, the promise becomes part of the contract. That goes for the billboard and for the story that disappears in 24 hours.
+
+    If the company backs out, the buyer decides how it ends: demand what was advertised, accept something equivalent, or cancel the purchase and get the money back, plus damages.
+
+    There are two more points few people bring to the campaign meeting:
+
+    - **Leaving things out also misleads.** Hiding essential information can make an ad misleading, even if every sentence in it is true.
+    - **The burden of proof is yours.** Whoever pays for the ad is the one who has to show it's true.
+
+    ## Why a broken promise costs more than the fine
+
+    The lawsuit shows up on the spreadsheet. The rest of the damage almost never does.
+
+    A client who feels deceived rarely sues. They stop buying and tell someone. The company loses the repeat purchase and the referral, and still spends more on media to bring in new people to replace those who left.
+
+    Price suffers too. If you charge more, you need a client who believes what they heard, and I've written here about [what justifies a brand's price](/blog/panetone-as-cegas-o-que-justifica-o-preco-de-uma-marca/). When trust drops, all that's left is the discount.
+
+    > Marketing signs the promise, but the whole company pays for it.
+
+    ## Where the promise gets lost in a growing company
+
+    Hardly anyone sits down at the table determined to deceive the client. What usually happens is that the company grows and its departments stop talking to each other.
+
+    Marketing writes "immediate service" because it was true when there were thirty clients. The salesperson rounds down the delivery time to close the month. The asterisk goes to the footer, in fine print, because it was ruining the layout.
+
+    I come from art direction and I know that last conversation well. Design can make a condition easier to read. What it can't do is fix an offer that needs to be hidden.
+
+    While building the TruckPag brand, we chose to have an in-house marketing team. One of the reasons I defend that model is distance: it's easier to ask operations whether we can deliver before publishing. I said more about this in the post on [agencies and in-house marketing](/blog/o-que-2026-ensinou-sobre-agencia-e-marketing-interno/).
+
+    ## What to check before the campaign goes out
+
+    1. **Have the people who deliver read it?** Operations and customer service need to see the promise before the client does.
+    2. **Can you prove it?** "The fastest in the region" calls for data on file. Without data, change the sentence.
+    3. **Is the condition visible?** If it changes the decision to buy, it belongs next to the offer.
+    4. **Can it handle the volume?** Picture the campaign working, with twice as many orders.
+    5. **Does it look like an ad?** The audience has to realize right away that it's advertising, including in sponsored posts with influencers.
+
+    Do you sell to other companies? The Code speaks of whoever buys as the end user, so whether it applies depends on the case and deserves a conversation with your lawyer. The client will hold you to it either way.
+
+    Positioning is also choosing what the company can promise every day. Take the last ad you published and show it to the person who serves the client. Would they sign their name under it?
 ---
 A campanha promete entrega em 24 horas. O comercial comemora, o cliente compra, e a operação descobre a promessa pelo Instagram. Os direitos do consumidor na publicidade existem para essa hora: o que o anúncio diz com clareza, a empresa tem que cumprir. Só que, antes de ser problema do jurídico, isso é problema de marca.
 

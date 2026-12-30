@@ -8,6 +8,62 @@ capa_alt: "Mãos tirando uma camisa de uniforme nova de uma caixa recém-aberta 
 destaque: false
 rascunho: false
 linkedin: ""
+en:
+  titulo: "Does every company need a visual identity?"
+  resumo: "Yes, but not the same size. Think of visual identity as the way a person dresses and carries themselves, and it's easy to know what you need."
+  capa_alt: "Hands taking a new uniform shirt out of a freshly opened box on a shop counter, in late afternoon light."
+  slug: "does-every-company-need-a-visual-identity"
+  linkedin: ""
+  texto: |
+    Does every company need a visual identity? It does, because every company already has one, even without having decided on it. What changes from one to another is how much care it calls for. And the simplest way to understand visual identity is to think of a person: how they dress, how they carry themselves, how they come across when they arrive.
+
+    ## Every company already dresses in some way
+
+    Visual identity is the way your brand dresses. Logo, colors, typography (the style of lettering), photos and how each piece is put together: everything that lets someone recognize your company by sight.
+
+    Nobody leaves home without clothes. Even people who say they don't care chose something in the morning. And whoever crosses their path reads what they're wearing before hearing a single word.
+
+    It's the same with companies. The business card your nephew made, the storefront with three kinds of lettering, the proposal that goes out in a different color every time, the WhatsApp profile photo cropped in half. That's visual identity too. It's just that nobody chose it.
+
+    > Every company already has a visual identity. The difference is whether it was chosen or happened by accident.
+
+    ## Clothes open the door, behavior decides whether you stay
+
+    Think of a well-dressed person who arrives late, talks over others and doesn't keep their word. The clothes don't save them. In a company, visual identity is the clothing. The brand is the whole person: what it promises, how it treats people who arrive and whether it does what it said. I talked about this in [Your brand isn't your logo](/blog/sua-marca-nao-e-o-seu-logo/).
+
+    Now the opposite. Someone very competent who shows up looking careless at an important meeting starts the conversation at a disadvantage. They'll have to prove more to be taken seriously.
+
+    A good company with careless visuals goes through the same thing. The client is suspicious before knowing the work, and your team spends energy making up for what the first impression should have helped settle.
+
+    ## There are no right clothes, only coherent ones
+
+    A lawyer in a suit and a surf instructor in shorts are both well dressed. Each one dresses according to who they are and who they serve. It would be strange if they swapped.
+
+    Visual identity follows the same logic. A clinic, a repair shop and a school don't have to look modern, serious or fun as a rule. They need to look like what they are to the people who buy from them.
+
+    The mistake I see most is copying the look of a competitor or of the brand of the moment. It's like going to a wedding in the outfit that looked great on your friend. It might even fit, but it isn't you.
+
+    Coherence also applies over time. There are people we recognize from afar by the way they walk and dress. If they showed up in a different style every day, nobody would remember them. A company that changes colors with every campaign has this problem and doesn't even notice.
+
+    ## How much visual identity your company needs
+
+    Here's where "it depends" comes in. If you work alone and meet a few clients a month, you need a lean wardrobe: a legible logo, two colors, one font and a well-made proposal template. A few well-chosen pieces, always in use.
+
+    When the company grows, the math changes. There's a team, social media, a website, uniforms, a fleet, branches. Now it's no longer just the owner wearing the brand, it's many people at once. That wardrobe needs rules, and that's what a brand manual is for: the document that says how each piece is used and what can't be done.
+
+    Some signs that your company is past the improvising stage:
+
+    - Everyone on the team puts materials together their own way.
+    - You feel a bit embarrassed when sending the proposal or the website link.
+    - Clients confuse your company with a competitor.
+    - The company grew or changed audiences, and the look stayed in the previous phase.
+    - You can't say for sure what your brand's colors are.
+
+    If the question now is whether to change everything or just organize what already exists, I wrote about it in [Rebranding: when to change and when to just put the house in order](/blog/rebranding-quando-mudar/).
+
+    A simple test for today: gather on a table everything your company shows the world. Business card, proposal, Instagram screenshot, photo of the storefront, email signature. Look at it as if it were the clothes of someone you're going to meet tomorrow and ask what kind of person this is.
+
+    If the answer doesn't match the company you've built, you already know where to start. And if you'd like an outside eye on that exercise, [start with a conversation](/servicos/).
 ---
 Toda empresa precisa de identidade visual? Precisa, porque toda empresa já tem uma, mesmo sem ter decidido isso. O que muda de uma para outra é o tamanho do cuidado que ela pede. E o jeito mais simples de entender a identidade visual é pensar numa pessoa: como ela se veste, como se porta, como aparece quando chega.
 

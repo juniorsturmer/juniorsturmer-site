@@ -126,7 +126,7 @@ const truthy = (v, def) => (v === undefined || v === null || v === '' ? def : v 
 const contaPalavras = (t) => t.replace(/<[^>]+>/g, ' ').replace(/[#>*_`\[\]()!-]/g, ' ').split(/\s+/).filter(Boolean).length;
 
 // ---------- 1. copia o site estático para _site ----------
-const PULAR = new Set(['.git', 'node_modules', '_site', 'conteudo', 'ferramentas', 'juniorsturmer-site', 'netlify', 'package.json', 'package-lock.json', 'netlify.toml', 'README.md']);
+const PULAR = new Set(['.git', 'node_modules', '_site', 'conteudo', 'ferramentas', 'juniorsturmer-site', 'netlify', 'package.json', 'package-lock.json', 'netlify.toml', 'README.md', 'CLAUDE.md']);
 function copiar(dir, rel = '') {
   for (const nome of fs.readdirSync(dir)) {
     if (PULAR.has(nome) && rel === '') continue;
@@ -206,6 +206,17 @@ for (const id of ['pt', 'en']) {
     a.leitura = Math.max(1, Math.round(contaPalavras(a.corpo) / 200));
   }
 }
+
+// Listagens: nenhum artigo some do blog em inglês. Se um post chegar sem o campo "en:", o card aparece
+// em /en/blog/ com o aviso "In Portuguese" e abre a versão em português até a tradução entrar.
+const semIngles = POSTS.pt.filter((a) => !a.par);
+const LISTA = {
+  pt: POSTS.pt,
+  en: [...POSTS.en, ...semIngles.map((a) => {
+    const categoria = catNome(LANGS.en, a.catPt);
+    return { ...a, categoria, catSlug: slugify(categoria), soPt: true };
+  })].sort((a, b) => b.data - a.data || a.titulo.localeCompare(b.titulo, 'en')),
+};
 
 // ---------- 3. imagens: versões leves em webp ----------
 const cacheImg = new Map();
@@ -396,7 +407,7 @@ function rodape(L) {
 // atributos usados pela mensuração (GA4): id do artigo = endereço em português, igual nos dois idiomas
 const dataPost = (a) => ` data-post-id="${esc(a.id)}" data-post-titulo="${esc(a.tituloPt)}" data-post-categoria="${esc(a.catPt)}"`;
 
-const meta = (L, a) => `<span class="bmeta"><time datetime="${iso(a.data)}">${L.dataCurta(a.data)}</time><i aria-hidden="true"></i>${L.leitura(a.leitura)}</span>`;
+const meta = (L, a) => `<span class="bmeta"><time datetime="${iso(a.data)}">${L.dataCurta(a.data)}</time><i aria-hidden="true"></i>${L.leitura(a.leitura)}${L.id === 'en' && a.soPt ? '<i aria-hidden="true"></i>In Portuguese' : ''}</span>`;
 const pill = (a) => `<span class="bpill">${esc(a.categoria)}</span>`;
 
 function card(L, a, img) {
@@ -475,7 +486,7 @@ function blogSchema(L, lista, url) {
   const P = person(L);
   return [
     { '@context': 'https://schema.org', '@type': 'Blog', '@id': `${SITE}${L.base}#blog`, name: CFG.nome, description: L.descricao, url: `${SITE}${url}`, inLanguage: L.html, author: P, publisher: P,
-      blogPost: lista.map((a) => ({ '@type': 'BlogPosting', headline: a.titulo, url: `${SITE}${a.url}`, datePublished: iso(a.data), inLanguage: L.html })) },
+      blogPost: lista.map((a) => ({ '@type': 'BlogPosting', headline: a.titulo, url: `${SITE}${a.url}`, datePublished: iso(a.data), inLanguage: LANGS[a.lang].html })) },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Junior Sturmer', item: `${SITE}${L.home}` },
       { '@type': 'ListItem', position: 2, name: CFG.nome, item: `${SITE}${L.base}` }] },
@@ -500,7 +511,7 @@ function paginaLista(L, { lista, todos, destaque, pagina, totalPaginas, baseUrl,
   if (categoria) {
     const catPt = todos.find((a) => a.categoria === categoria)?.catPt;
     const nomeO = catPt && catNome(O, catPt);
-    if (nomeO && POSTS[O.id].some((a) => a.categoria === nomeO)) trocaIdioma = catUrl(O, nomeO);
+    if (nomeO && LISTA[O.id].some((a) => a.categoria === nomeO)) trocaIdioma = catUrl(O, nomeO);
   }
 
   let destaqueHtml = '';
@@ -688,12 +699,12 @@ ${ctaContato(L)}
 // ---------- 8. gera os dois idiomas ----------
 for (const id of ['pt', 'en']) {
   const L = LANGS[id];
-  const todos = POSTS[id];
+  const todos = LISTA[id];
   // o artigo em destaque fica no topo e sai da grade principal (volta à grade quando outro assumir o destaque)
   const destaque = todos.find((a) => a.destaque) || todos[0] || null;
   gerarListas(L, todos.length > 1 ? todos.filter((a) => a !== destaque) : todos, { todos, destaque, baseUrl: L.base, categoria: null });
   for (const c of new Set(todos.map((a) => a.categoria))) gerarListas(L, todos.filter((a) => a.categoria === c), { todos, destaque: null, baseUrl: catUrl(L, c), categoria: c });
-  for (const a of todos) await paginaArtigo(L, a, todos);
+  for (const a of POSTS[id]) await paginaArtigo(L, a, POSTS[id]);
 
   // RSS
   const rss = `<?xml version="1.0" encoding="UTF-8"?>
@@ -704,7 +715,7 @@ for (const id of ['pt', 'en']) {
 <description>${esc(L.descricao)}</description>
 <language>${L.html}</language>
 <atom:link href="${SITE}${L.base}feed.xml" rel="self" type="application/rss+xml"/>
-${todos.slice(0, 30).map((a) => `<item><title>${esc(a.titulo)}</title><link>${SITE}${a.url}</link><guid>${SITE}${a.url}</guid><pubDate>${a.data.toUTCString()}</pubDate><category>${esc(a.categoria)}</category><description>${esc(a.resumo)}</description></item>`).join('\n')}
+${POSTS[id].slice(0, 30).map((a) => `<item><title>${esc(a.titulo)}</title><link>${SITE}${a.url}</link><guid>${SITE}${a.url}</guid><pubDate>${a.data.toUTCString()}</pubDate><category>${esc(a.categoria)}</category><description>${esc(a.resumo)}</description></item>`).join('\n')}
 </channel>
 </rss>
 `;
@@ -764,3 +775,4 @@ if (fs.existsSync(llmsFile) && POSTS.pt.length) {
 }
 
 console.log(`[blog] ${POSTS.pt.length} artigos em ${LANGS.pt.base} e ${POSTS.en.length} em ${LANGS.en.base}`);
+if (semIngles.length) console.warn(`[blog] ATENÇÃO: ${semIngles.length} artigo(s) sem versão em inglês (campo "en:"). Aparecem em /en/blog/ com o aviso "In Portuguese": ${semIngles.map((a) => a.slug).join(', ')}`);

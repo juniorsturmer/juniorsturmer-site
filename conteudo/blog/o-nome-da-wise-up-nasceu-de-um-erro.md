@@ -33,7 +33,7 @@ E era a única disponível no INPI.
 
 "Tá, então é o Wise Up mesmo."
 
-Hoje ele acha Wise Up muito mais legal que Winners. E, quando perguntam de onde veio o nome, [conta](https://youtu.be/8nI3lnpnQTI) que não teve pesquisa nem nada científico. Veio de uma coisa que deu errado.
+Hoje ele acha Wise Up muito mais legal que Winners. E, quando perguntam de onde veio o nome, conta que não teve pesquisa nem nada científico. Veio de uma coisa que deu errado.
 
 ## Junta Comercial ou INPI: quem protege a marca?
 

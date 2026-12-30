@@ -141,6 +141,16 @@ fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 copiar(ROOT);
 
+// O diagnóstico /niveldamarca/ usa o mesmo carrossel da seção Projetos da Home, copiado a cada publicação
+{
+  const alvo = path.join(OUT, 'niveldamarca', 'index.html');
+  const m = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/<div class="rows-wrap[^"]*">[\s\S]*?<\/div>\s*(?:<button class="rw-btn[\s\S]*?<\/button>\s*){2}<\/div>/);
+  if (fs.existsSync(alvo)) {
+    if (!m) throw new Error('[nivel] carrossel de projetos não encontrado em index.html');
+    fs.writeFileSync(alvo, fs.readFileSync(alvo, 'utf8').replace('<!-- carrossel-projetos -->', () => m[0].replace('rows-wrap rv', 'rows-wrap')));
+  }
+}
+
 // ---------- 2. lê os artigos (português + versão em inglês opcional no mesmo arquivo) ----------
 function lerArquivo(arquivo) {
   const bruto = fs.readFileSync(path.join(POSTS_DIR, arquivo), 'utf8').replace(/^﻿/, '');

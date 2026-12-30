@@ -314,8 +314,8 @@ export async function registrarNivel(payload) {
   const criado = payload && payload.created_at ? new Date(payload.created_at) : new Date();
   const ts = criado.getTime();
   const criadoEm = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(criado);
-  const conversa = d.pedido === 'conversa';
-  const chave = `nivel|${txt(d.resposta, 40) || (payload && payload.id) || ts}${conversa ? '|conversa' : ''}`;
+  const conversa = d.pedido === 'conversa', manual = d.pedido === 'manual';
+  const chave = `nivel|${txt(d.resposta, 40) || (payload && payload.id) || ts}${conversa || manual ? `|${d.pedido}` : ''}`;
   const fone = soFone(d.whatsapp);
   if (!txt(d.nome) && !txt(d.empresa)) return { vazio: true };
   const { contatos } = await lerTudo();
@@ -343,19 +343,23 @@ export async function registrarNivel(payload) {
     contatos[c.id] = c;
   }
   c.origens = [...(c.origens || []), chave];
-  c.tags = [...new Set([...(c.tags || []), 'nível da marca', ...(conversa ? ['pediu conversa'] : [])])].slice(0, 12);
+  c.tags = [...new Set([...(c.tags || []), 'nível da marca', ...(conversa ? ['pediu conversa'] : []), ...(manual ? ['quer o manual'] : [])])].slice(0, 12);
   c.notas = c.notas || [];
-  const jaTemResultado = c.origens.includes(chave.replace('|conversa', '')) && conversa;
+  const jaTemResultado = (conversa || manual) && c.origens.includes(chave.split('|').slice(0, 2).join('|'));
   if (!jaTemResultado) c.notas.unshift({ ts, texto: nota, auto: true });
+  if (manual) c.notas.unshift({ ts: ts + 1, texto: 'Pediu pra ser avisado quando o manual sair', auto: true });
   if (conversa) {
     c.notas.unshift({ ts: ts + 1, texto: 'Pediu pra conversar sobre o resultado do Nível da Marca', auto: true });
     c.tarefas = (c.tarefas || []).filter((t) => t.feita || t.titulo !== 'Falar do Nível da Marca no WhatsApp');
     c.tarefas.push({ id: novoId(), titulo: 'Chamar no WhatsApp: pediu conversa sobre o Nível da Marca', tipo: 'whatsapp', data: criadoEm, feita: false, auto: true });
-  } else if (existente && !(c.tarefas || []).some((t) => !t.feita)) {
+  } else if (!manual && existente && !(c.tarefas || []).some((t) => !t.feita)) {
     (c.tarefas = c.tarefas || []).push({ id: novoId(), titulo: 'Falar do Nível da Marca no WhatsApp', tipo: 'whatsapp', data: criadoEm, feita: false, auto: true });
   }
   c.atualizadoTs = Date.now();
   await gravar(contatos);
+  // confere se ficou mesmo gravado antes de responder que deu certo
+  const conferido = await lerTudo();
+  if (!(conferido.contatos[c.id]?.origens || []).includes(chave)) throw new Error('gravação não confirmada');
   return { id: c.id, existente };
 }
 
